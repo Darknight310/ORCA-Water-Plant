@@ -270,6 +270,25 @@ elif section == "Invoices":
         if not inv_row.empty and pd.notna(inv_row.iloc[0]["notes"]):
             st.caption("Notes: " + str(inv_row.iloc[0]["notes"]))
 
+    def download_pdf(r):
+        il = db.get("invoice_lines", order="id")
+        il = il[il["invoice_id"] == int(r["id"])]
+        inv = db.get("invoices", order="id")
+        inv_row = inv[inv["id"] == int(r["id"])]
+        if inv_row.empty:
+            return
+        inv_row = inv_row.iloc[0]
+        cust = db.get("customers", order="name")
+        cust_row = cust[cust["id"] == int(inv_row["customer_id"])]
+        if cust_row.empty:
+            return
+        cust_row = cust_row.iloc[0]
+        f = lines_frame(il)
+        pdf = ui.invoice_pdf_bytes(inv_row, f, cust_row)
+        st.session_state["inv_pdf"] = pdf
+        st.session_state["inv_pdf_name"] = "INV#" + str(inv_row["invoice_no"]) + ".pdf"
+        st.rerun()
+
     if summ.empty:
         st.info("No invoices yet.")
     else:
@@ -294,9 +313,25 @@ elif section == "Invoices":
              ("Amount", "net_amount", 0), ("Received", "received", 0), ("Balance Receivable", "balance_due", 0),
              ("Status", "status", None)],
             on_edit=edit_invoice, on_delete=delete_invoice,
-            extras=[("Add Payment", add_payment, lambda r: r["balance_due"] > 0)],
+            extras=[("Add Payment", add_payment, lambda r: r["balance_due"] > 0),
+                    ("Download PDF", download_pdf, lambda r: True)],
             detail=("View Items", show_items),
             label=lambda r: r["invoice_no"] + "  ·  " + r["customer_name"])
+
+    # ---------- invoice PDF download ----------
+    if st.session_state.get("inv_pdf"):
+        st.download_button(
+            "📄 Download Invoice PDF",
+            data=st.session_state["inv_pdf"],
+            file_name=st.session_state.get("inv_pdf_name", "invoice.pdf"),
+            mime="application/pdf",
+            key="inv_pdf_download",
+            use_container_width=True,
+        )
+        if st.button("Close", key="inv_pdf_close"):
+            st.session_state.pop("inv_pdf", None)
+            st.session_state.pop("inv_pdf_name", None)
+            st.rerun()
 
 # =============================================================== SALE ORDERS
 elif section == "Sale Orders":

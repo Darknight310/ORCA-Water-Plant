@@ -287,33 +287,13 @@ elif section == "Invoices":
         f = lines_frame(il)
         return inv_row, f, cust_row
 
-    def download_pdf(r):
+    def view_invoice(r):
         inv_row, f, cust_row = _inv_data(r)
         if inv_row is None:
             st.error("Could not load invoice data.")
             return
-        try:
-            pdf = ui.invoice_pdf_bytes(inv_row, f, cust_row)
-            st.session_state["inv_pdf"] = pdf
-            st.session_state["inv_pdf_name"] = "INV#" + str(inv_row["invoice_no"]) + ".pdf"
-            st.session_state["inv_jpg"] = None
-            st.rerun()
-        except Exception as e:
-            st.error("PDF generation failed: " + str(e))
-
-    def download_jpg(r):
-        inv_row, f, cust_row = _inv_data(r)
-        if inv_row is None:
-            st.error("Could not load invoice data.")
-            return
-        try:
-            jpg = ui.invoice_jpg_bytes(inv_row, f, cust_row)
-            st.session_state["inv_jpg"] = jpg
-            st.session_state["inv_jpg_name"] = "INV#" + str(inv_row["invoice_no"]) + ".jpg"
-            st.session_state["inv_pdf"] = None
-            st.rerun()
-        except Exception as e:
-            st.error("JPG generation failed: " + str(e))
+        st.session_state["inv_view"] = (inv_row, f, cust_row)
+        st.rerun()
 
     if summ.empty:
         st.info("No invoices yet.")
@@ -340,37 +320,83 @@ elif section == "Invoices":
              ("Status", "status", None)],
             on_edit=edit_invoice, on_delete=delete_invoice,
             extras=[("Add Payment", add_payment, lambda r: r["balance_due"] > 0),
-                    ("Download PDF", download_pdf, lambda r: True),
-                    ("Download JPG", download_jpg, lambda r: True)],
+                    ("View Invoice", view_invoice, lambda r: True)],
             detail=("View Items", show_items),
             label=lambda r: r["invoice_no"] + "  ·  " + r["customer_name"])
 
-    # ---------- invoice PDF / JPG download ----------
-    if st.session_state.get("inv_pdf"):
-        st.download_button(
-            "📄 Download Invoice PDF",
-            data=st.session_state["inv_pdf"],
-            file_name=st.session_state.get("inv_pdf_name", "invoice.pdf"),
-            mime="application/pdf",
-            key="inv_pdf_download",
-            use_container_width=True,
-        )
-    if st.session_state.get("inv_jpg"):
-        st.download_button(
-            "🖼️ Download Invoice JPG",
-            data=st.session_state["inv_jpg"],
-            file_name=st.session_state.get("inv_jpg_name", "invoice.jpg"),
-            mime="image/jpeg",
-            key="inv_jpg_download",
-            use_container_width=True,
-        )
-    if st.session_state.get("inv_pdf") or st.session_state.get("inv_jpg"):
-        if st.button("Close", key="inv_dl_close"):
-            st.session_state.pop("inv_pdf", None)
-            st.session_state.pop("inv_pdf_name", None)
-            st.session_state.pop("inv_jpg", None)
-            st.session_state.pop("inv_jpg_name", None)
-            st.rerun()
+    # ---------- invoice view expander (opened via "View Invoice" button) ----------
+    if st.session_state.get("inv_view"):
+        inv_row, f, cust_row = st.session_state["inv_view"]
+        with st.expander("📄 Invoice " + str(inv_row["invoice_no"]) + " — View & Download", expanded=True):
+            c1, c2 = st.columns([3, 1])
+            with c1:
+                st.markdown("**Bill To:** " + str(cust_row["name"]))
+                st.markdown("**Invoice #:** " + str(inv_row["invoice_no"]))
+                st.markdown("**Date:** " + str(inv_row["invoice_date"]))
+                st.markdown("**Ref:** #" + str(inv_row["id"]))
+            with c2:
+                st.markdown("**Amount:** PKR " + ui.money(inv_row["net_amount"], 2))
+                st.markdown("**Received:** PKR " + ui.money(inv_row["received"], 2))
+                balance = float(inv_row["net_amount"]) - float(inv_row["received"])
+                st.markdown("**Balance:** PKR " + ui.money(balance, 2))
+
+            st.markdown("**Items**")
+            disp = pd.DataFrame({
+                "Sr No.": range(1, len(f) + 1),
+                "Product": f["Product"],
+                "Quantity": f["Bundles"],
+                "Rate (PKR)": f["Rate (PKR)"],
+                "Amount (PKR)": f["Bundles"] * f["Rate (PKR)"] - f["Discount (PKR)"],
+            })
+            st.table(ui.fmt(disp, ["Quantity", "Rate (PKR)", "Amount (PKR)"], 2))
+            st.caption("Grand Total: PKR " + ui.money(float(disp["Amount (PKR)"].sum()), 2))
+
+            st.markdown("---")
+            d1, d2 = st.columns(2)
+            with d1:
+                if st.button("📄 Download PDF", key="view_pdf", use_container_width=True):
+                    try:
+                        pdf = ui.invoice_pdf_bytes(inv_row, f, cust_row)
+                        st.session_state["inv_dl_pdf"] = pdf
+                        st.session_state["inv_dl_pdf_name"] = "INV#" + str(inv_row["invoice_no"]) + ".pdf"
+                        st.rerun()
+                    except Exception as e:
+                        st.error("PDF failed: " + str(e))
+            with d2:
+                if st.button("🖼️ Download JPG", key="view_jpg", use_container_width=True):
+                    try:
+                        jpg = ui.invoice_jpg_bytes(inv_row, f, cust_row)
+                        st.session_state["inv_dl_jpg"] = jpg
+                        st.session_state["inv_dl_jpg_name"] = "INV#" + str(inv_row["invoice_no"]) + ".jpg"
+                        st.rerun()
+                    except Exception as e:
+                        st.error("JPG failed: " + str(e))
+
+            if st.session_state.get("inv_dl_pdf"):
+                st.download_button(
+                    "⬇️ Save PDF",
+                    data=st.session_state["inv_dl_pdf"],
+                    file_name=st.session_state["inv_dl_pdf_name"],
+                    mime="application/pdf",
+                    key="save_pdf",
+                    use_container_width=True,
+                )
+            if st.session_state.get("inv_dl_jpg"):
+                st.download_button(
+                    "⬇️ Save JPG",
+                    data=st.session_state["inv_dl_jpg"],
+                    file_name=st.session_state["inv_dl_jpg_name"],
+                    mime="image/jpeg",
+                    key="save_jpg",
+                    use_container_width=True,
+                )
+            if st.button("Close Invoice View", key="inv_view_close"):
+                st.session_state.pop("inv_view", None)
+                st.session_state.pop("inv_dl_pdf", None)
+                st.session_state.pop("inv_dl_pdf_name", None)
+                st.session_state.pop("inv_dl_jpg", None)
+                st.session_state.pop("inv_dl_jpg_name", None)
+                st.rerun()
 
 # =============================================================== SALE ORDERS
 elif section == "Sale Orders":

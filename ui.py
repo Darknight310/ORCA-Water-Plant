@@ -1,3 +1,4 @@
+import io
 import math
 
 import pandas as pd
@@ -434,7 +435,218 @@ def tile(key, label, value, sub, target, important=False, compact=False):
         st.page_link(target, label="Open")
 
 
-def pnl_table(rows, title="Profit & Loss", badge="Live P&L"):
+# ------------------------------------------------------------------ invoice PDF
+COMPANY = {
+    "name": "Orca Water Business",
+    "address": "Mohalla Ahmad Nagar, Near Sabzi Mandi, Narowal",
+    "phone": "03088949658",
+    "email": "orcawatercompany@gmail.com",
+}
+
+
+def invoice_pdf_bytes(inv_row, lines_df, cust_row):
+    """Generate a professional invoice PDF (reportlab) matching the printed
+    invoice layout the user showed: company header, INVOICE title, Bill To,
+    invoice meta, line-item table, totals, payment status and signature.
+
+    Returns PDF bytes ready for st.download_button.
+    """
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib import colors
+    from reportlab.lib.units import mm
+    from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer,
+                                    Table, TableStyle, HRFlowable)
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_RIGHT, TA_LEFT
+
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=A4,
+                            leftMargin=15 * mm, rightMargin=15 * mm,
+                            topMargin=15 * mm, bottomMargin=15 * mm,
+                            title="Invoice " + str(inv_row["invoice_no"]),
+                            author=COMPANY["name"])
+    styles = getSampleStyleSheet()
+
+    # ---------- custom styles ----------
+    title_style = ParagraphStyle(
+        "InvoiceTitle", parent=styles["Title"], fontName="Helvetica-Bold",
+        fontSize=26, leading=30, alignment=TA_CENTER, textColor=colors.black)
+    sub_style = ParagraphStyle(
+        "InvoiceSub", parent=styles["Normal"], fontName="Helvetica",
+        fontSize=10, leading=14, alignment=TA_CENTER, textColor=colors.HexColor("#333333"))
+    h_style = ParagraphStyle(
+        "InvoiceHead", parent=styles["Normal"], fontName="Helvetica-Bold",
+        fontSize=11, leading=14, textColor=colors.white)
+    cell_style = ParagraphStyle(
+        "InvoiceCell", parent=styles["Normal"], fontName="Helvetica",
+        fontSize=9.5, leading=13, textColor=colors.black)
+    cell_bold = ParagraphStyle(
+        "InvoiceCellBold", parent=cell_style, fontName="Helvetica-Bold")
+    right_style = ParagraphStyle(
+        "InvoiceRight", parent=cell_style, alignment=TA_RIGHT)
+    right_bold = ParagraphStyle(
+        "InvoiceRightBold", parent=cell_bold, alignment=TA_RIGHT)
+    sig_style = ParagraphStyle(
+        "InvoiceSig", parent=styles["Normal"], fontName="Helvetica",
+        fontSize=9, leading=12, textColor=colors.HexColor("#333333"))
+
+    elements = []
+
+    # ---------- company header ----------
+    comp = [
+        Paragraph(COMPANY["name"], ParagraphStyle(
+            "CompName", parent=styles["Normal"], fontName="Helvetica-Bold",
+            fontSize=16, leading=19, textColor=colors.HexColor("#1f3864"))),
+        Paragraph(COMPANY["address"], cell_style),
+        Paragraph("Ph: " + COMPANY["phone"] + "  ·  " + COMPANY["email"], cell_style),
+    ]
+    elements.append(comp)
+    elements.append(Spacer(1, 8))
+    elements.append(HRFlowable(width="100%", thickness=1, color=colors.black))
+    elements.append(Spacer(1, 10))
+
+    # ---------- INVOICE title ----------
+    elements.append(Paragraph("INVOICE", title_style))
+    elements.append(Spacer(1, 12))
+
+    # ---------- Bill To + Invoice meta side by side ----------
+    inv_no = str(inv_row["invoice_no"])
+    inv_date = str(inv_row["invoice_date"])
+    ref_no = "#" + str(inv_row["id"])
+
+    bill_to = [
+        Paragraph("Bill To", ParagraphStyle(
+            "BillToLabel", parent=styles["Normal"], fontName="Helvetica-Bold",
+            fontSize=10, leading=13, textColor=colors.black)),
+        Spacer(1, 2),
+        Paragraph(str(cust_row["name"]), cell_bold),
+        Paragraph(str(cust_row.get("address") or ""), cell_style),
+        Paragraph(str(cust_row.get("phone") or ""), cell_style),
+    ]
+
+    meta_data = [
+        [Paragraph("Invoice #", h_style), Paragraph("Date", h_style), Paragraph("Ref:", h_style)],
+        [Paragraph(inv_no, cell_bold), Paragraph(inv_date, cell_style),
+         Paragraph(ref_no, cell_style)],
+    ]
+    meta = Table(meta_data, colWidths=[35 * mm, 35 * mm, 30 * mm])
+    meta.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f3864")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("BACKGROUND", (0, 1), (-1, 1), colors.white),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#999999")),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+    ]))
+
+    meta_header = Table([[bill_to, ""], [meta, ""]], colWidths=[130 * mm, 40 * mm])
+    # Use a side-by-side table for Bill To and meta
+    side = Table([[bill_to, meta]], colWidths=[130 * mm, 40 * mm])
+    side.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    ]))
+    elements.append(side)
+    elements.append(Spacer(1, 12))
+
+    # ---------- line items table ----------
+    header = [Paragraph("Sr No.", h_style), Paragraph("Product", h_style),
+              Paragraph("Quantity", h_style), Paragraph("Rate", h_style),
+              Paragraph("Amount", h_style)]
+    rows = [header]
+    for i, (_, l) in enumerate(lines_df.iterrows(), start=1):
+        qty = str(l["Bundles"]) + " Pcs"
+        rate = "PKR " + ui.money(l["Rate (PKR)"], 2)
+        amt = "PKR " + ui.money(l["Bundles"] * l["Rate (PKR)"] - l["Discount (PKR)"], 2)
+        rows.append([
+            Paragraph(str(i), cell_style),
+            Paragraph(str(l["Product"]), cell_style),
+            Paragraph(qty, cell_style),
+            Paragraph(rate, cell_style),
+            Paragraph(amt, right_style),
+        ])
+    # totals
+    subtotal = float((lines_df["Bundles"] * lines_df["Rate (PKR)"] - lines_df["Discount (PKR)"]).sum())
+    disc = float(inv_row.get("invoice_discount", 0) or 0)
+    grand = subtotal - disc
+
+    rows.append([Paragraph("", cell_style), Paragraph("", cell_style),
+                 Paragraph("", cell_style), Paragraph("Subtotal", cell_bold),
+                 Paragraph("PKR " + ui.money(subtotal, 2), right_bold)])
+    if disc > 0:
+        rows.append([Paragraph("", cell_style), Paragraph("", cell_style),
+                     Paragraph("", cell_style), Paragraph("Discount", cell_bold),
+                     Paragraph("- PKR " + ui.money(disc, 2), right_bold)])
+    rows.append([Paragraph("", cell_style), Paragraph("", cell_style),
+                 Paragraph("", cell_style), Paragraph("Grand Total", cell_bold),
+                 Paragraph("PKR " + ui.money(grand, 2), right_bold)])
+
+    tbl = Table(rows, colWidths=[15 * mm, 60 * mm, 30 * mm, 35 * mm, 35 * mm],
+                repeatRows=1)
+    tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f3864")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#999999")),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("ALIGN", (2, 0), (4, -1), "RIGHT"),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#f2f2f2")),
+        ("LINEABOVE", (0, -1), (-1, -1), 1, colors.black),
+    ]))
+    elements.append(tbl)
+    elements.append(Spacer(1, 16))
+
+    # ---------- payment status ----------
+    received = float(inv_row.get("received", 0) or 0)
+    balance = float(inv_row.get("balance_due", grand) or grand - received)
+    if balance <= 0.01:
+        status_text = "Paid " + str(inv_row.get("payment_date", "")) if inv_row.get("payment_date") else "Paid"
+        status_color = colors.HexColor("#2e7d32")
+    elif received > 0:
+        status_text = "Partially Paid (PKR " + ui.money(received, 2) + " · Due PKR " + ui.money(balance, 2) + ")"
+        status_color = colors.HexColor("#f57c00")
+    else:
+        status_text = "Unpaid · Due PKR " + ui.money(balance, 2)
+        status_color = colors.HexColor("#c62828")
+    elements.append(Paragraph(status_text, ParagraphStyle(
+        "PayStatus", parent=styles["Normal"], fontName="Helvetica-Bold",
+        fontSize=10, leading=13, textColor=status_color, alignment=TA_RIGHT)))
+    elements.append(Spacer(1, 20))
+
+    # ---------- notes ----------
+    if inv_row.get("notes"):
+        elements.append(Paragraph("Notes: " + str(inv_row["notes"]), cell_style))
+        elements.append(Spacer(1, 12))
+
+    # ---------- signature ----------
+    sig = Table([["", ""]], colWidths=[100 * mm, 70 * mm])
+    sig.setStyle(TableStyle([
+        ("LINEABOVE", (1, 0), (1, 0), 0.5, colors.black),
+    ]))
+    elements.append(sig)
+    elements.append(Spacer(1, 2))
+    sig_text = Table([[Paragraph("Umer Farooq", sig_style),
+                       Paragraph("Signature", sig_style)]],
+                     colWidths=[100 * mm, 70 * mm])
+    sig_text.setStyle(TableStyle([
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    ]))
+    elements.append(sig_text)
+
+    doc.build(elements)
+    return buf.getvalue()
     """rows: (label, amount, percent, label colour, amount colour, percent colour, highlighted)
 
     Renders a borderless, card-style breakdown: a dark rounded card with a

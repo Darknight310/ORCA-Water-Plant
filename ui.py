@@ -444,6 +444,31 @@ COMPANY = {
 }
 
 
+def _s(val, default=""):
+    """Safe string extraction from possibly-NaN pandas values."""
+    if val is None:
+        return default
+    try:
+        if pd.isna(val):
+            return default
+    except (TypeError, ValueError):
+        pass
+    return str(val)
+
+
+def _n(val, default=0.0):
+    """Safe numeric extraction from possibly-NaN pandas values."""
+    if val is None:
+        return default
+    try:
+        v = float(val)
+        if pd.isna(v):
+            return default
+        return v
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
 def invoice_pdf_bytes(inv_row, lines_df, cust_row):
     """Generate a professional invoice PDF (reportlab) matching the printed
     invoice layout the user showed: company header, INVOICE title, Bill To,
@@ -500,7 +525,7 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
         Paragraph(COMPANY["address"], cell_style),
         Paragraph("Ph: " + COMPANY["phone"] + "  ·  " + COMPANY["email"], cell_style),
     ]
-    elements.append(comp)
+    elements.extend(comp)
     elements.append(Spacer(1, 8))
     elements.append(HRFlowable(width="100%", thickness=1, color=colors.black))
     elements.append(Spacer(1, 10))
@@ -562,8 +587,9 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
     rows = [header]
     for i, (_, l) in enumerate(lines_df.iterrows(), start=1):
         qty = str(l["Bundles"]) + " Pcs"
-        rate = "PKR " + ui.money(l["Rate (PKR)"], 2)
-        amt = "PKR " + ui.money(l["Bundles"] * l["Rate (PKR)"] - l["Discount (PKR)"], 2)
+        rate = "PKR " + money(_n(l.get("Rate (PKR)")), 2)
+        amt = "PKR " + money(_n(l.get("Bundles")) * _n(l.get("Rate (PKR)")) -
+                             _n(l.get("Discount (PKR)")), 2)
         rows.append([
             Paragraph(str(i), cell_style),
             Paragraph(str(l["Product"]), cell_style),
@@ -578,14 +604,14 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
 
     rows.append([Paragraph("", cell_style), Paragraph("", cell_style),
                  Paragraph("", cell_style), Paragraph("Subtotal", cell_bold),
-                 Paragraph("PKR " + ui.money(subtotal, 2), right_bold)])
+                 Paragraph("PKR " + money(subtotal, 2), right_bold)])
     if disc > 0:
         rows.append([Paragraph("", cell_style), Paragraph("", cell_style),
                      Paragraph("", cell_style), Paragraph("Discount", cell_bold),
-                     Paragraph("- PKR " + ui.money(disc, 2), right_bold)])
+                     Paragraph("- PKR " + money(disc, 2), right_bold)])
     rows.append([Paragraph("", cell_style), Paragraph("", cell_style),
                  Paragraph("", cell_style), Paragraph("Grand Total", cell_bold),
-                 Paragraph("PKR " + ui.money(grand, 2), right_bold)])
+                 Paragraph("PKR " + money(grand, 2), right_bold)])
 
     tbl = Table(rows, colWidths=[15 * mm, 60 * mm, 30 * mm, 35 * mm, 35 * mm],
                 repeatRows=1)
@@ -612,10 +638,11 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
         status_text = "Paid " + str(inv_row.get("payment_date", "")) if inv_row.get("payment_date") else "Paid"
         status_color = colors.HexColor("#2e7d32")
     elif received > 0:
-        status_text = "Partially Paid (PKR " + ui.money(received, 2) + " · Due PKR " + ui.money(balance, 2) + ")"
+        status_text = ("Partially Paid (PKR " + money(received, 2) +
+                       " · Due PKR " + money(balance, 2) + ")")
         status_color = colors.HexColor("#f57c00")
     else:
-        status_text = "Unpaid · Due PKR " + ui.money(balance, 2)
+        status_text = "Unpaid · Due PKR " + money(balance, 2)
         status_color = colors.HexColor("#c62828")
     elements.append(Paragraph(status_text, ParagraphStyle(
         "PayStatus", parent=styles["Normal"], fontName="Helvetica-Bold",
@@ -647,6 +674,127 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
 
     doc.build(elements)
     return buf.getvalue()
+
+
+def invoice_jpg_bytes(inv_row, lines_df, cust_row):
+    """Generate a simple invoice JPG (Pillow) for quick sharing on WhatsApp etc.
+
+    Returns JPG bytes ready for st.download_button.
+    """
+    from PIL import Image, ImageDraw, ImageFont
+
+    W, H = 800, 1100
+    img = Image.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(img)
+
+    def font(sz, bold=False):
+        try:
+            return ImageFont.truetype(
+                "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", sz)
+        except Exception:
+            return ImageFont.load_default()
+
+    f_title = font(34, True)
+    f_h = font(16, True)
+    f_c = font(14)
+    f_cb = font(14, True)
+    f_s = font(12)
+    f_sb = font(12, True)
+
+    def text(x, y, s, fnt=f_c, fill="black", anchor=None):
+        if anchor == "ra":
+            d.text((x, y), s, font=fnt, fill=fill, anchor="ra")
+        else:
+            d.text((x, y), s, font=fnt, fill=fill)
+
+    # ---------- company header ----------
+    text(40, 40, COMPANY["name"], f_cb, "#1f3864")
+    text(40, 72, COMPANY["address"], f_s)
+    text(40, 92, "Ph: " + COMPANY["phone"] + "  ·  " + COMPANY["email"], f_s)
+
+    # ---------- INVOICE title ----------
+    d.text((W // 2, 140), "INVOICE", font=f_title, fill="black", anchor="ma")
+
+    # ---------- Bill To + Invoice meta ----------
+    y = 220
+    text(40, y, "Bill To", f_cb)
+    text(40, y + 26, _s(cust_row.get("name")), f_cb)
+    text(40, y + 50, _s(cust_row.get("address")), f_s)
+    text(40, y + 72, _s(cust_row.get("phone")), f_s)
+
+    inv_no = _s(inv_row.get("invoice_no"))
+    inv_date = _s(inv_row.get("invoice_date"))
+    ref_no = "#" + _s(inv_row.get("id"))
+    text(430, y, "Invoice #", f_cb)
+    text(430, y + 26, inv_no, f_cb)
+    text(560, y, "Date", f_cb)
+    text(560, y + 26, inv_date, f_s)
+    text(690, y, "Ref:", f_cb)
+    text(690, y + 26, ref_no, f_s)
+
+    # ---------- line items table ----------
+    y += 130
+    col_x = [40, 180, 560, 640, 720]
+    headers = ["Sr No.", "Product", "Quantity", "Rate", "Amount"]
+    for i, h in enumerate(headers):
+        text(col_x[i], y, h, f_h, "white")
+    d.rectangle([30, y - 8, 760, y + 22], fill="#1f3864")
+
+    y += 36
+    for i, (_, l) in enumerate(lines_df.iterrows(), start=1):
+        d.rectangle([30, y - 4, 760, y + 24], fill="#f2f2f2" if i % 2 == 0 else "white")
+        text(col_x[0], y, str(i), f_s)
+        text(col_x[1], y, _s(l.get("Product")), f_s)
+        text(col_x[2], y, _s(l.get("Bundles")) + " Pcs", f_s)
+        text(col_x[3], y, "PKR " + money(_n(l.get("Rate (PKR)")), 2), f_s)
+        amt = _n(l.get("Bundles")) * _n(l.get("Rate (PKR)")) - _n(l.get("Discount (PKR)"))
+        text(col_x[4], y, "PKR " + money(amt, 2), f_s)
+        y += 30
+
+    # ---------- totals ----------
+    subtotal = sum(_n(l.get("Bundles")) * _n(l.get("Rate (PKR)")) -
+                   _n(l.get("Discount (PKR)")) for _, l in lines_df.iterrows())
+    disc = _n(inv_row.get("invoice_discount"), 0.0)
+    grand = subtotal - disc
+
+    y += 10
+    d.rectangle([520, y, 760, y + 70], fill="#f2f2f2")
+    text(530, y + 8, "Subtotal", f_sb)
+    text(730, y + 8, "PKR " + money(subtotal, 2), f_sb, anchor="ra")
+    if disc > 0:
+        text(530, y + 30, "Discount", f_sb)
+        text(730, y + 30, "- PKR " + money(disc, 2), f_sb, anchor="ra")
+    text(530, y + 52 if disc > 0 else y + 30, "Grand Total", f_cb)
+    text(730, y + 52 if disc > 0 else y + 30, "PKR " + money(grand, 2), f_cb, anchor="ra")
+
+    # ---------- payment status ----------
+    received = _n(inv_row.get("received"), 0.0)
+    balance = _n(inv_row.get("balance_due"), grand - received)
+    y2 = y + 90 if disc > 0 else y + 70
+    if balance <= 0.01:
+        status_text = "Paid"
+        status_fill = "#2e7d32"
+    elif received > 0:
+        status_text = "Partially Paid · Due PKR " + money(balance, 2)
+        status_fill = "#f57c00"
+    else:
+        status_text = "Unpaid · Due PKR " + money(balance, 2)
+        status_fill = "#c62828"
+    text(40, y2, status_text, f_cb, status_fill)
+
+    # ---------- signature ----------
+    y_sig = y2 + 40
+    d.line([400, y_sig, 760, y_sig], fill="black", width=1)
+    text(400, y_sig + 8, "Umer Farooq", f_s)
+    text(650, y_sig + 8, "Signature", f_s)
+
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=85)
+    return buf.getvalue()
+
+
+# --------------------------------------------------------------------- tables
+def pnl_table(rows, title="Profit & Loss", badge="Live P&L"):
     """rows: (label, amount, percent, label colour, amount colour, percent colour, highlighted)
 
     Renders a borderless, card-style breakdown: a dark rounded card with a

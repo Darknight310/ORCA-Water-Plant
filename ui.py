@@ -18,7 +18,8 @@ CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 .stApp, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label,
 .stApp input, .stApp textarea, .stApp button { font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif; }
-html, body, [data-testid="stAppViewContainer"] { background: #070D12 !important; }
+html, body { background: #070D12 !important; }
+[data-testid="stAppViewContainer"] { background: transparent !important; }
 body::before {
   content: "";
   position: fixed;

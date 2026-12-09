@@ -130,7 +130,7 @@ with right:
     has_negative_component = p["operating_net_profit"] < -0.01
 
     if net > 0 and reconciles and not has_negative_component:
-        ui.donut(parts, center_label="Net Sales", center_value=net, height=260)
+        ui.donut(parts, center_label="Net Sales", center_value=net, height=220)
     elif net <= 0:
         st.info("The Net Sales breakdown will appear once you have sales.")
     else:
@@ -139,20 +139,87 @@ with right:
             "as a positive breakdown that reconciles to Net Sales."
         )
 
-    # These are shown separately: owner withdrawals do not belong inside the
-    # Net Sales breakdown, and retained profit is measured after those draws.
-    st.markdown("**After Owner Draws**")
-    o1, o2 = st.columns(2)
-    with o1:
-        st.metric("Owner Draws", "PKR " + ui.money(p["owner_draws"]))
-    with o2:
-        is_loss = p["net_retained_profit"] < 0
-        st.metric(
-            "Current Profit",
-            "PKR " + ui.money(p["net_retained_profit"]),
-            delta="Loss" if is_loss else "Profit",
-            delta_color="inverse" if is_loss else "normal",
-        )
+    # Compact custom cards keep both values inside the narrower dashboard column.
+    is_loss = p["net_retained_profit"] < 0
+    status_class = "status-loss" if is_loss else "status-profit"
+    status_label = "Loss" if is_loss else "Profit"
+    st.markdown(
+        """
+        <style>
+        .after-draw-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .after-draw-card {
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 14px 15px;
+            border: 1px solid #1F2937;
+            border-radius: 18px;
+            background: #111827;
+            box-shadow: 0 8px 22px rgba(0,0,0,.16);
+        }
+        .after-draw-label {
+            color: #94A3B8;
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .055em;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+        .after-draw-value {
+            color: #F8FAFC;
+            font-size: clamp(.95rem, 1.35vw, 1.2rem);
+            line-height: 1.25;
+            font-weight: 800;
+            letter-spacing: -.035em;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .after-draw-status {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: .7rem;
+            font-weight: 700;
+        }
+        .after-draw-status.status-loss {
+            color: #F87171;
+            background: rgba(248,113,113,.12);
+        }
+        .after-draw-status.status-profit {
+            color: #34D399;
+            background: rgba(52,211,153,.12);
+        }
+        @media (max-width: 900px) {
+            .after-draw-value { font-size: clamp(.9rem, 2.7vw, 1.1rem); }
+        }
+        @media (max-width: 520px) {
+            .after-draw-grid { gap: 8px; }
+            .after-draw-card { padding: 12px 10px; border-radius: 14px; }
+            .after-draw-value { font-size: .9rem; }
+        }
+        </style>
+        <div class="after-draw-grid">
+          <div class="after-draw-card">
+            <div class="after-draw-label">Owner Draws</div>
+            <div class="after-draw-value">PKR __OWNER__</div>
+          </div>
+          <div class="after-draw-card">
+            <div class="after-draw-label">Current Profit</div>
+            <div class="after-draw-value">PKR __PROFIT__</div>
+            <span class="after-draw-status __STATUS_CLASS__">__STATUS_LABEL__</span>
+          </div>
+        </div>
+        """.replace("__OWNER__", ui.money(p["owner_draws"]))
+          .replace("__PROFIT__", ui.money(p["net_retained_profit"]))
+          .replace("__STATUS_CLASS__", status_class)
+          .replace("__STATUS_LABEL__", status_label),
+        unsafe_allow_html=True,
+    )
 
 st.write("")
 a, b = st.columns(2, gap="large")

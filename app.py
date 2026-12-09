@@ -171,13 +171,13 @@ if not st.session_state.get("auth"):
     st.stop()
 
 pages = [
-    st.Page("views/dashboard.py", title="Dashboard", icon=":material/space_dashboard:", default=True),
-    st.Page("views/customers.py", title="Customers", icon=":material/groups:"),
-    st.Page("views/sales.py", title="Sales & Invoices", icon=":material/receipt_long:"),
-    st.Page("views/stock.py", title="Stock & Production", icon=":material/inventory_2:"),
-    st.Page("views/suppliers_purchases.py", title="Suppliers & Purchases", icon=":material/local_shipping:"),
-    st.Page("views/expenses.py", title="Expenses & Draws", icon=":material/payments:"),
-    st.Page("views/reports.py", title="Reports", icon=":material/bar_chart:"),
+    st.Page("views/dashboard.py", title="Dashboard", icon=":material/grid_view:", default=True),
+    st.Page("views/customers.py", title="Customers", icon=":material/diversity_3:"),
+    st.Page("views/sales.py", title="Sales & Invoices", icon=":material/point_of_sale:"),
+    st.Page("views/stock.py", title="Stock & Production", icon=":material/warehouse:"),
+    st.Page("views/suppliers_purchases.py", title="Suppliers & Purchases", icon=":material/local_mall:"),
+    st.Page("views/expenses.py", title="Expenses & Draws", icon=":material/account_balance_wallet:"),
+    st.Page("views/reports.py", title="Reports", icon=":material/monitoring:"),
 ]
 # Keep Streamlit's own navigation hidden; render a persistent custom rail instead.
 try:
@@ -186,13 +186,13 @@ except TypeError:
     nav = st.navigation(pages)
 
 NAV_ITEMS = [
-    ("views/dashboard.py", "Dashboard", ":material/space_dashboard:", "dashboard"),
-    ("views/customers.py", "Customers", ":material/groups:", "customers"),
-    ("views/sales.py", "Sales & Invoices", ":material/receipt_long:", "sales"),
-    ("views/stock.py", "Stock & Production", ":material/inventory_2:", "stock"),
-    ("views/suppliers_purchases.py", "Suppliers & Purchases", ":material/local_shipping:", "suppliers"),
-    ("views/expenses.py", "Expenses & Draws", ":material/payments:", "expenses"),
-    ("views/reports.py", "Reports", ":material/bar_chart:", "reports"),
+    ("views/dashboard.py", "Dashboard", ":material/grid_view:", "dashboard"),
+    ("views/customers.py", "Customers", ":material/diversity_3:", "customers"),
+    ("views/sales.py", "Sales & Invoices", ":material/point_of_sale:", "sales"),
+    ("views/stock.py", "Stock & Production", ":material/warehouse:", "stock"),
+    ("views/suppliers_purchases.py", "Suppliers & Purchases", ":material/local_mall:", "suppliers"),
+    ("views/expenses.py", "Expenses & Draws", ":material/account_balance_wallet:", "expenses"),
+    ("views/reports.py", "Reports", ":material/monitoring:", "reports"),
 ]
 st.session_state.setdefault("orca_sidebar_expanded", False)
 sidebar_expanded = st.session_state["orca_sidebar_expanded"]

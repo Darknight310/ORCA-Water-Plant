@@ -419,8 +419,7 @@ def sidebar_layout(expanded=False):
     """Apply the width and compact/expanded presentation for ORCA's custom nav rail."""
     width = "260px" if expanded else "76px"
     compact_rules = "" if expanded else """
-    [data-testid="stSidebar"] [data-testid="stPageLink"] p,
-    [data-testid="stSidebar"] [data-testid="stPageLink"] span:not([data-testid="stIconMaterial"]) {
+    [data-testid="stSidebar"] [data-testid="stPageLink"] p {
       display: none !important;
     }
     [data-testid="stSidebar"] [data-testid="stPageLink"] {
@@ -429,7 +428,9 @@ def sidebar_layout(expanded=False):
       padding-right: .5rem !important;
     }
     [data-testid="stSidebar"] [data-testid="stPageLink"] [data-testid="stIconMaterial"],
-    [data-testid="stSidebar"] [data-testid="stPageLink"] svg {
+    [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"],
+    [data-testid="stSidebar"] [data-testid="stPageLink"] svg,
+    [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] svg {
       margin: 0 !important;
       display: inline-flex !important;
     }
@@ -458,7 +459,9 @@ def sidebar_layout(expanded=False):
         width: {width} !important;
       }}
       [data-testid="stSidebarNav"] {{ display: none !important; }}
-      [data-testid="stSidebar"] [data-testid="stPageLink"] {{
+      [data-testid="stSidebarCollapseButton"] {{ display: none !important; }}
+      [data-testid="stSidebar"] [data-testid="stPageLink"],
+      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {{
         min-height: 2.8rem !important;
         margin: 0 0 .45rem 0 !important;
         padding: .55rem .75rem !important;
@@ -470,13 +473,28 @@ def sidebar_layout(expanded=False):
         text-decoration: none !important;
         transition: all .18s ease !important;
       }}
-      [data-testid="stSidebar"] [data-testid="stPageLink"]:hover {{
+      [data-testid="stSidebar"] [data-testid="stPageLink"] a,
+      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {{
+        color: inherit !important;
+        text-decoration: none !important;
+      }}
+      [data-testid="stSidebar"] [data-testid="stPageLink"][aria-current="page"],
+      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] {{
+        border-color: #7FFF00 !important;
+        background: rgba(127,255,0,.13) !important;
+        color: #7FFF00 !important;
+        box-shadow: inset 3px 0 0 #7FFF00 !important;
+      }}
+      [data-testid="stSidebar"] [data-testid="stPageLink"]:hover,
+      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover {{
         border-color: rgba(127,255,0,.45) !important;
         background: rgba(127,255,0,.08) !important;
         color: #F8FAFC !important;
       }}
       [data-testid="stSidebar"] [data-testid="stPageLink"] [data-testid="stIconMaterial"],
-      [data-testid="stSidebar"] [data-testid="stPageLink"] svg {{
+      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"],
+      [data-testid="stSidebar"] [data-testid="stPageLink"] svg,
+      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] svg {{
         display: inline-flex !important;
         flex: 0 0 1.35rem !important;
         width: 1.35rem !important;

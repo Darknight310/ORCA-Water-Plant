@@ -240,23 +240,41 @@ div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_cont
   outline: 2px solid #7FFF00 !important; outline-offset: 2px !important;
 }
 
-/* left sidebar navigation — vertical list of pills, active filled in neon green */
+/* ORCA compact navigation rail: always-visible icons when collapsed,
+   with the native Streamlit sidebar control expanding it to a full menu. */
 [data-testid="stSidebar"] {
   background: #0B0F17 !important;
   border-right: 1px solid #1F2937 !important;
+  min-width: 76px !important;
+  max-width: 260px !important;
+  transition: width .22s ease, min-width .22s ease, max-width .22s ease !important;
+  visibility: visible !important;
+}
+[data-testid="stSidebar"][aria-expanded="true"] {
+  width: 260px !important;
+  min-width: 260px !important;
+}
+[data-testid="stSidebar"][aria-expanded="false"] {
+  width: 76px !important;
+  min-width: 76px !important;
+  max-width: 76px !important;
+  transform: none !important;
+}
+[data-testid="stSidebar"] > div:first-child {
+  width: 100% !important;
 }
 [data-testid="stSidebarNav"] {
-  padding: 1rem .5rem !important;
+  padding: 1rem .45rem !important;
 }
 [data-testid="stSidebarNavLink"] {
   display: flex !important;
   align-items: center !important;
-  gap: .5rem !important;
-  min-height: 2.6rem !important;
-  margin: 0 .25rem .5rem .25rem !important;
-  padding: .5rem .75rem !important;
+  gap: .7rem !important;
+  min-height: 2.8rem !important;
+  margin: 0 .18rem .48rem .18rem !important;
+  padding: .55rem .7rem !important;
   border: 1px solid rgba(148,163,184,.12) !important;
-  border-radius: 12px !important;
+  border-radius: 13px !important;
   background: rgba(17,24,39,.6) !important;
   color: #94A3B8 !important;
   text-decoration: none !important;
@@ -265,7 +283,6 @@ div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_cont
   transition: all .18s ease !important;
   white-space: nowrap !important;
   overflow: hidden !important;
-  text-overflow: ellipsis !important;
 }
 [data-testid="stSidebarNavLink"]:hover {
   border-color: rgba(127,255,0,.45) !important;
@@ -274,26 +291,75 @@ div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_cont
 }
 [data-testid="stSidebarNavLink"][aria-current="page"] {
   border-color: #7FFF00 !important;
-  background: #7FFF00 !important;
-  color: #0B0F17 !important;
-  box-shadow: 0 0 0 1px rgba(127,255,0,.25), inset 0 1px 0 rgba(255,255,255,.2) !important;
-}
-[data-testid="stSidebarNavLink"][aria-current="page"] * {
-  color: #0B0F17 !important;
+  background: rgba(127,255,0,.13) !important;
+  color: #7FFF00 !important;
+  box-shadow: inset 3px 0 0 #7FFF00 !important;
 }
 [data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"],
 [data-testid="stSidebarNavLink"] svg {
-  display: none !important;
+  display: inline-flex !important;
+  flex: 0 0 1.35rem !important;
+  width: 1.35rem !important;
+  min-width: 1.35rem !important;
+  height: 1.35rem !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: inherit !important;
 }
 [data-testid="stSidebarNavLink"] p,
 [data-testid="stSidebarNavLink"] span {
   margin: 0 !important;
   font-size: .85rem !important;
   font-weight: 600 !important;
+  color: inherit !important;
 }
-[data-testid="stSidebarNavLink"][aria-current="page"] p,
-[data-testid="stSidebarNavLink"][aria-current="page"] span {
+/* Collapsed state: retain a slim icon rail and center each navigation icon. */
+[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNav"] {
+  padding: 1rem .35rem !important;
+}
+[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] {
+  justify-content: center !important;
+  gap: 0 !important;
+  width: 2.9rem !important;
+  min-width: 2.9rem !important;
+  height: 2.9rem !important;
+  min-height: 2.9rem !important;
+  margin: 0 auto .55rem auto !important;
+  padding: .55rem !important;
+  border-radius: 13px !important;
+  font-size: 0 !important;
+}
+[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] p,
+[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] span {
+  display: none !important;
+}
+[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"],
+[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] svg {
+  display: inline-flex !important;
+  margin: 0 !important;
+}
+[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"][aria-current="page"] {
+  background: #7FFF00 !important;
   color: #0B0F17 !important;
+  box-shadow: 0 0 0 1px rgba(127,255,0,.25) !important;
+}
+/* Keep the built-in expand/collapse control visible in both states. */
+[data-testid="stSidebar"] button,
+[data-testid="stSidebarCollapsedControl"] button {
+  color: #E2E8F0 !important;
+}
+@media (max-width: 768px) {
+  [data-testid="stSidebar"][aria-expanded="false"] {
+    width: 64px !important;
+    min-width: 64px !important;
+    max-width: 64px !important;
+  }
+  [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] {
+    width: 2.55rem !important;
+    min-width: 2.55rem !important;
+    height: 2.55rem !important;
+    min-height: 2.55rem !important;
+  }
 }
 
 /* phone layout: switches automatically on screens up to 768px wide */

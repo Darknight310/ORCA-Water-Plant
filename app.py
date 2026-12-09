@@ -48,7 +48,7 @@ def _fresh_local_modules():
 
 _fresh_local_modules()
 
-st.set_page_config(page_title="ORCA Water", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="ORCA Water", layout="wide", initial_sidebar_state="expanded")
 ui.inject_css()
 
 
@@ -179,24 +179,55 @@ pages = [
     st.Page("views/expenses.py", title="Expenses & Draws", icon=":material/payments:"),
     st.Page("views/reports.py", title="Reports", icon=":material/bar_chart:"),
 ]
+# Keep Streamlit's own navigation hidden; render a persistent custom rail instead.
 try:
-    nav = st.navigation(pages, position="sidebar")
+    nav = st.navigation(pages, position="hidden")
 except TypeError:
     nav = st.navigation(pages)
 
+NAV_ITEMS = [
+    (pages[0], "Dashboard", ":material/space_dashboard:"),
+    (pages[1], "Customers", ":material/groups:"),
+    (pages[2], "Sales & Invoices", ":material/receipt_long:"),
+    (pages[3], "Stock & Production", ":material/inventory_2:"),
+    (pages[4], "Suppliers & Purchases", ":material/local_shipping:"),
+    (pages[5], "Expenses & Draws", ":material/payments:"),
+    (pages[6], "Reports", ":material/bar_chart:"),
+]
+st.session_state.setdefault("orca_sidebar_expanded", False)
+sidebar_expanded = st.session_state["orca_sidebar_expanded"]
+
 with st.sidebar:
-    st.caption("Backup")
-    if st.button("Prepare Excel Backup"):
-        try:
-            st.session_state["backup"] = db.export_all()
-        except Exception as e:
-            st.error("Backup failed: " + str(e))
-    if "backup" in st.session_state:
-        st.download_button("Download Backup", st.session_state["backup"],
-                           file_name="ORCA_backup_" + dt.date.today().isoformat() + ".xlsx",
-                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    if st.button("Sign Out"):
-        st.session_state.clear()
+    ui.sidebar_layout(sidebar_expanded)
+    if st.button(
+        "Collapse menu" if sidebar_expanded else "Expand menu",
+        key="orca_sidebar_toggle",
+        icon=":material/chevron_left:" if sidebar_expanded else ":material/chevron_right:",
+        help="Collapse navigation" if sidebar_expanded else "Expand navigation",
+        use_container_width=sidebar_expanded,
+    ):
+        st.session_state["orca_sidebar_expanded"] = not sidebar_expanded
         st.rerun()
+
+    with st.container(key="orca_nav_links"):
+        for page, title, icon in NAV_ITEMS:
+            st.page_link(page, label=title, icon=icon, help=title)
+
+    if sidebar_expanded:
+        st.divider()
+        st.caption("Backup")
+        if st.button("Prepare Excel Backup", use_container_width=True):
+            try:
+                st.session_state["backup"] = db.export_all()
+            except Exception as e:
+                st.error("Backup failed: " + str(e))
+        if "backup" in st.session_state:
+            st.download_button("Download Backup", st.session_state["backup"],
+                               file_name="ORCA_backup_" + dt.date.today().isoformat() + ".xlsx",
+                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                               use_container_width=True)
+        if st.button("Sign Out", use_container_width=True):
+            st.session_state.clear()
+            st.rerun()
 
 nav.run()

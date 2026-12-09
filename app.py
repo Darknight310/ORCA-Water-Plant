@@ -186,32 +186,47 @@ except TypeError:
     nav = st.navigation(pages)
 
 NAV_ITEMS = [
-    (pages[0], "Dashboard", ":material/space_dashboard:"),
-    (pages[1], "Customers", ":material/groups:"),
-    (pages[2], "Sales & Invoices", ":material/receipt_long:"),
-    (pages[3], "Stock & Production", ":material/inventory_2:"),
-    (pages[4], "Suppliers & Purchases", ":material/local_shipping:"),
-    (pages[5], "Expenses & Draws", ":material/payments:"),
-    (pages[6], "Reports", ":material/bar_chart:"),
+    ("views/dashboard.py", "Dashboard", ":material/space_dashboard:", "dashboard"),
+    ("views/customers.py", "Customers", ":material/groups:", "customers"),
+    ("views/sales.py", "Sales & Invoices", ":material/receipt_long:", "sales"),
+    ("views/stock.py", "Stock & Production", ":material/inventory_2:", "stock"),
+    ("views/suppliers_purchases.py", "Suppliers & Purchases", ":material/local_shipping:", "suppliers"),
+    ("views/expenses.py", "Expenses & Draws", ":material/payments:", "expenses"),
+    ("views/reports.py", "Reports", ":material/bar_chart:", "reports"),
 ]
 st.session_state.setdefault("orca_sidebar_expanded", False)
 sidebar_expanded = st.session_state["orca_sidebar_expanded"]
+current_page_title = getattr(nav, "title", "")
 
 with st.sidebar:
     ui.sidebar_layout(sidebar_expanded)
-    if st.button(
-        "Collapse menu" if sidebar_expanded else " ",
-        key="orca_sidebar_toggle",
-        icon=":material/chevron_left:" if sidebar_expanded else ":material/chevron_right:",
-        help="Collapse navigation" if sidebar_expanded else "Expand navigation",
-        use_container_width=sidebar_expanded,
-    ):
-        st.session_state["orca_sidebar_expanded"] = not sidebar_expanded
-        st.rerun()
+    with st.container(key="orca_nav_header"):
+        if sidebar_expanded:
+            st.markdown("**ORCA**")
+        if st.button(
+            "Collapse menu" if sidebar_expanded else "",
+            key="orca_sidebar_toggle",
+            icon=":material/chevron_left:" if sidebar_expanded else ":material/chevron_right:",
+            help="Collapse navigation" if sidebar_expanded else "Expand navigation",
+            use_container_width=True,
+        ):
+            st.session_state["orca_sidebar_expanded"] = not sidebar_expanded
+            st.rerun()
 
-    with st.container(key="orca_nav_links"):
-        for page, title, icon in NAV_ITEMS:
-            st.page_link(page, label=title, icon=icon, help=title)
+    with st.container(key="orca_nav_items"):
+        for page_path, title, icon, slug in NAV_ITEMS:
+            active = current_page_title == title
+            item_key = f"orca_nav_item_active_{slug}" if active else f"orca_nav_item_{slug}"
+            with st.container(key=item_key):
+                st.button(
+                    title if sidebar_expanded else "",
+                    key=f"orca_nav_{slug}",
+                    icon=icon,
+                    help=title,
+                    use_container_width=sidebar_expanded,
+                    on_click=st.switch_page,
+                    args=(page_path,),
+                )
 
     if sidebar_expanded:
         st.divider()

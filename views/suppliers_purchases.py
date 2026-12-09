@@ -195,12 +195,44 @@ elif section == "Purchases":
             h["paid_from_sales"] = 0.0
         h["paid_from_profit"] = h["paid_from_profit"].fillna(0.0)
         h["paid_from_sales"] = h["paid_from_sales"].fillna(h["paid_amount"] - h["paid_from_profit"])
-        h["owed"] = h["total"] - h["paid_amount"]
+
+        # Supplier Payments are recorded against the supplier, not an individual
+        # purchase. For Purchase History only, allocate those later payments to
+        # that supplier's oldest outstanding purchases first.
+        later_payments = db.get("supplier_payments", order="payment_date")
+        later_paid_by_supplier = {}
+        if later_payments is not None and not later_payments.empty:
+            lp = later_payments.copy()
+            lp["supplier_key"] = (
+                lp["supplier"].fillna("Unknown Supplier").astype(str).str.strip()
+                .replace("", "Unknown Supplier").str.casefold()
+            )
+            lp["amount"] = pd.to_numeric(lp["amount"], errors="coerce").fillna(0.0)
+            later_paid_by_supplier = lp.groupby("supplier_key")["amount"].sum().to_dict()
+
+        h["supplier_key"] = (
+            h["supplier"].fillna("Unknown Supplier").astype(str).str.strip()
+            .replace("", "Unknown Supplier").str.casefold()
+        )
+        h["paid_later_allocated"] = 0.0
+        for idx, purchase in h.sort_values(
+                ["purchase_date", "id"], ascending=[True, True], kind="stable").iterrows():
+            key = purchase["supplier_key"]
+            pool = float(later_paid_by_supplier.get(key, 0.0))
+            remaining = max(float(purchase["total"]) - float(purchase["paid_amount"]), 0.0)
+            allocated = min(pool, remaining)
+            h.at[idx, "paid_later_allocated"] = allocated
+            later_paid_by_supplier[key] = max(pool - allocated, 0.0)
+
+        # Keep paid_amount untouched for the edit form: it represents the amount
+        # paid at purchase time. paid_total includes later supplier payments.
+        h["paid_total"] = h["paid_amount"] + h["paid_later_allocated"]
+        h["owed"] = (h["total"] - h["paid_total"]).clip(lower=0.0)
 
         def status_row(r):
-            if r["paid_amount"] >= r["total"] - 0.01:
+            if r["owed"] <= 0.01:
                 return "Paid"
-            if r["paid_amount"] <= 0.01:
+            if r["paid_total"] <= 0.01:
                 return "Credit"
             return "Partial"
 
@@ -216,7 +248,7 @@ elif section == "Purchases":
             "pur", h,
             [("Date", "purchase_date", None), ("Supplier", "supplier", None), ("Raw Material", "material", None),
              ("Quantity", "qty", 0), ("Unit Cost", "unit_cost", 2), ("Total", "total", 0),
-             ("Paid", "paid_amount", 0), ("From Sales", "paid_from_sales", 0),
+             ("Paid", "paid_total", 0), ("From Sales", "paid_from_sales", 0),
              ("From Profit", "paid_from_profit", 0), ("Owed", "owed", 0), ("Status", "status", None),
              ("Reference", "ref", None), ("Notes", "notes", None)],
             fields=[{"col": "purchase_date", "label": "Date", "kind": "date", "required": True},

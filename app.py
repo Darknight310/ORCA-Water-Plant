@@ -48,7 +48,7 @@ def _fresh_local_modules():
 
 _fresh_local_modules()
 
-st.set_page_config(page_title="ORCA Water", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="ORCA Water", layout="wide", initial_sidebar_state="collapsed")
 ui.inject_css()
 
 

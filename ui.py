@@ -261,6 +261,28 @@ def sidebar_layout(expanded=False):
     """Style ORCA's custom button navigation as a slim icon rail or a clean full menu."""
     width = "260px" if expanded else "76px"
     mobile_width = "min(260px, 82vw)" if expanded else "64px"
+    compact_rules = "" if expanded else """
+      .st-key-orca_nav_header [data-testid="stMarkdownContainer"] {
+        display: none !important;
+      }
+      .st-key-orca_nav_header [data-testid="stButton"] button {
+        width: 2.8rem !important;
+        min-width: 2.8rem !important;
+        margin: 0 auto !important;
+        padding: .5rem 0 !important;
+        justify-content: center !important;
+      }
+      .st-key-orca_nav_items [data-testid="stButton"] button {
+        width: 2.8rem !important;
+        min-width: 2.8rem !important;
+        margin: 0 auto !important;
+        padding: .5rem 0 !important;
+        justify-content: center !important;
+      }
+      .st-key-orca_nav_items [data-testid="stButton"] button p {
+        display: none !important;
+      }
+    """
     st.markdown(f"""
     <style>
       [data-testid="stSidebar"] {{
@@ -355,7 +377,7 @@ def sidebar_layout(expanded=False):
         border: 0 !important;
         box-shadow: none !important;
       }}
-      {"".join([])}
+      {compact_rules}
       @media (max-width: 768px) {{
         [data-testid="stSidebar"] {{
           width: {mobile_width} !important;

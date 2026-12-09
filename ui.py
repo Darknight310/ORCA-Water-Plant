@@ -1,7 +1,10 @@
+import base64
 import io
 import math
 
 import pandas as pd
+from pathlib import Path
+
 import streamlit as st
 
 import db
@@ -16,8 +19,24 @@ CSS = """
 .stApp, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label,
 .stApp input, .stApp textarea, .stApp button { font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif; }
 html, body, [data-testid="stAppViewContainer"] { background: #070D12 !important; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: -42px;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/webp;base64,__ORCA_LIQUID_BG__");
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(34px) saturate(.82);
+  opacity: .28;
+  transform: scale(1.04);
+}
 .stApp {
-  background-color: #070D12 !important;
+  position: relative;
+  z-index: 1;
+  background-color: rgba(7,13,18,.76) !important;
   background-image:
     radial-gradient(ellipse at 12% 8%, rgba(32,170,145,.105) 0%, rgba(32,170,145,0) 38%),
     radial-gradient(ellipse at 88% 24%, rgba(50,207,192,.075) 0%, rgba(50,207,192,0) 34%),
@@ -262,7 +281,14 @@ div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_cont
 
 
 def inject_css():
-    st.markdown(CSS, unsafe_allow_html=True)
+    """Inject the theme and the supplied, softened liquid-wave backdrop."""
+    asset = Path(__file__).resolve().parent / "assets" / "orca_liquid_bg.webp.b64"
+    try:
+        bg_b64 = asset.read_text(encoding="ascii").strip()
+    except OSError:
+        bg_b64 = ""
+    css = CSS.replace("__ORCA_LIQUID_BG__", bg_b64)
+    st.markdown(css, unsafe_allow_html=True)
 
 
 def sidebar_layout(expanded=False):
@@ -356,7 +382,8 @@ def sidebar_layout(expanded=False):
       }}
       .st-key-orca_nav_header [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
         color: inherit !important;
-        font-size: 1.05rem !important;
+        font-size: 1.1rem !important;
+        font-variation-settings: "FILL" 0, "wght" 450, "GRAD" 0, "opsz" 24 !important;
         margin: 0 !important;
       }}
       .st-key-orca_nav_header [data-testid="stButton"] button:hover {{
@@ -402,7 +429,8 @@ def sidebar_layout(expanded=False):
       }}
       .st-key-orca_nav_items [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
         color: inherit !important;
-        font-size: 1.25rem !important;
+        font-size: 1.3rem !important;
+        font-variation-settings: "FILL" 0, "wght" 450, "GRAD" 0, "opsz" 24 !important;
       }}
       .st-key-orca_nav_items [data-testid="stButton"] button p {{
         color: inherit !important;

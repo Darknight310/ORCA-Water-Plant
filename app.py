@@ -200,7 +200,7 @@ sidebar_expanded = st.session_state["orca_sidebar_expanded"]
 with st.sidebar:
     ui.sidebar_layout(sidebar_expanded)
     if st.button(
-        "Collapse menu" if sidebar_expanded else "Expand menu",
+        "Collapse menu" if sidebar_expanded else " ",
         key="orca_sidebar_toggle",
         icon=":material/chevron_left:" if sidebar_expanded else ":material/chevron_right:",
         help="Collapse navigation" if sidebar_expanded else "Expand navigation",

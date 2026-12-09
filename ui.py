@@ -415,6 +415,89 @@ def inject_css():
     st.markdown(CSS, unsafe_allow_html=True)
 
 
+def sidebar_layout(expanded=False):
+    """Apply the width and compact/expanded presentation for ORCA's custom nav rail."""
+    width = "260px" if expanded else "76px"
+    compact_rules = "" if expanded else """
+    [data-testid="stSidebar"] [data-testid="stPageLink"] p,
+    [data-testid="stSidebar"] [data-testid="stPageLink"] span:not([data-testid="stIconMaterial"]) {
+      display: none !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stPageLink"] {
+      justify-content: center !important;
+      padding-left: .5rem !important;
+      padding-right: .5rem !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stPageLink"] [data-testid="stIconMaterial"],
+    [data-testid="stSidebar"] [data-testid="stPageLink"] svg {
+      margin: 0 !important;
+      display: inline-flex !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stButton"] button {
+      width: 2.8rem !important;
+      min-width: 2.8rem !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+    """
+    st.markdown(f"""
+    <style>
+      [data-testid="stSidebar"] {{
+        width: {width} !important;
+        min-width: {width} !important;
+        max-width: {width} !important;
+        visibility: visible !important;
+        transform: none !important;
+        background: #0B0F17 !important;
+        border-right: 1px solid #1F2937 !important;
+        transition: width .2s ease, min-width .2s ease, max-width .2s ease !important;
+      }}
+      [data-testid="stSidebar"] > div:first-child {{
+        width: {width} !important;
+      }}
+      [data-testid="stSidebarNav"] {{ display: none !important; }}
+      [data-testid="stSidebar"] [data-testid="stPageLink"] {{
+        min-height: 2.8rem !important;
+        margin: 0 0 .45rem 0 !important;
+        padding: .55rem .75rem !important;
+        border: 1px solid rgba(148,163,184,.12) !important;
+        border-radius: 13px !important;
+        background: rgba(17,24,39,.6) !important;
+        color: #94A3B8 !important;
+        font-weight: 600 !important;
+        text-decoration: none !important;
+        transition: all .18s ease !important;
+      }}
+      [data-testid="stSidebar"] [data-testid="stPageLink"]:hover {{
+        border-color: rgba(127,255,0,.45) !important;
+        background: rgba(127,255,0,.08) !important;
+        color: #F8FAFC !important;
+      }}
+      [data-testid="stSidebar"] [data-testid="stPageLink"] [data-testid="stIconMaterial"],
+      [data-testid="stSidebar"] [data-testid="stPageLink"] svg {{
+        display: inline-flex !important;
+        flex: 0 0 1.35rem !important;
+        width: 1.35rem !important;
+        height: 1.35rem !important;
+        color: inherit !important;
+      }}
+      [data-testid="stSidebar"] [data-testid="stButton"] button {{
+        border-radius: 12px !important;
+      }}
+      {compact_rules}
+      @media (max-width: 768px) {{
+        [data-testid="stSidebar"] {{
+          width: {"64px" if not expanded else "min(260px, 82vw)"} !important;
+          min-width: {"64px" if not expanded else "min(260px, 82vw)"} !important;
+          max-width: {"64px" if not expanded else "min(260px, 82vw)"} !important;
+        }}
+      }}
+    </style>
+    """, unsafe_allow_html=True)
+
+
 def header(title, subtitle=""):
     st.markdown('<div class="pg-title">' + title + '</div><div class="pg-sub">' + subtitle + '</div>',
                 unsafe_allow_html=True)

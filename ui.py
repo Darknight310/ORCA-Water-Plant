@@ -422,6 +422,17 @@ def sidebar_layout(expanded=False):
     [data-testid="stSidebar"] [data-testid="stPageLink"] p {
       display: none !important;
     }
+    [data-testid="stSidebar"] [data-testid="stPageLink"],
+    [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {
+      font-size: 0 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stPageLink"] [data-testid="stIconMaterial"],
+    [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] {
+      font-size: 1.35rem !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stButton"] p {
+      display: none !important;
+    }
     [data-testid="stSidebar"] [data-testid="stPageLink"] {
       justify-content: center !important;
       padding-left: .5rem !important;

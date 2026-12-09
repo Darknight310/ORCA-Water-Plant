@@ -6,8 +6,8 @@ import streamlit as st
 
 import db
 
-ACCENT = "#7FFF00"
-PALETTE = ["#7FFF00", "#FBBF24", "#F87171", "#C084FC", "#34D399"]
+ACCENT = "#32CFC0"
+PALETTE = ["#32CFC0", "#FBBF24", "#F87171", "#A78BFA", "#20AA91"]
 GRID = "rgba(148,163,184,.18)"
 
 CSS = """
@@ -15,6 +15,17 @@ CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 .stApp, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label,
 .stApp input, .stApp textarea, .stApp button { font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif; }
+html, body, [data-testid="stAppViewContainer"] { background: #070D12 !important; }
+.stApp {
+  background-color: #070D12 !important;
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(32,170,145,.105) 0%, rgba(32,170,145,0) 38%),
+    radial-gradient(ellipse at 88% 24%, rgba(50,207,192,.075) 0%, rgba(50,207,192,0) 34%),
+    radial-gradient(ellipse at 52% 100%, rgba(20,109,101,.075) 0%, rgba(20,109,101,0) 42%) !important;
+  background-attachment: fixed !important;
+}
+[data-testid="stMain"], [data-testid="stMainBlockContainer"] { background: transparent !important; }
+[data-testid="stHeader"] { background: rgba(7,13,18,.78) !important; }
 #MainMenu, footer { visibility: hidden; }
 .block-container { padding-top: 5rem; padding-bottom: 3rem; max-width: 1280px; }
 
@@ -29,7 +40,7 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 
 /* dark cards: each one sets its own background AND text colour, so it is readable on any theme */
 .card, .tile, [data-testid="stMetric"] {
-  background: #111827; color: #F8FAFC; border: 1px solid #1F2937; border-radius: 20px;
+  background: #111C25; color: #F8FAFC; border: 1px solid #23343C; border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0,0,0,.22); }
 .card { padding: 20px 22px; }
 [data-testid="stMetric"] { padding: 18px 20px; min-height: 112px; }
@@ -40,8 +51,8 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 [data-testid="stExpander"] { border-radius: 16px; overflow: hidden; }
 [data-testid="stDataFrame"] { border-radius: 16px; overflow: hidden; border: 1px solid rgba(148,163,184,.25); }
 .stButton > button, .stDownloadButton > button, .stFormSubmitButton > button { border-radius: 12px; font-weight: 600; padding: .5rem 1.15rem; }
-.stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] { background: #7FFF00 !important; color: #0B0F17 !important; border: 1px solid #7FFF00 !important; }
-.stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primary"]:hover { background: #9FFF33 !important; color: #0B0F17 !important; border-color: #9FFF33 !important; }
+.stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] { background: #32CFC0 !important; color: #070D12 !important; border: 1px solid #32CFC0 !important; }
+.stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primary"]:hover { background: #5BE0D2 !important; color: #070D12 !important; border-color: #5BE0D2 !important; }
 [data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] { border-radius: 12px !important; }
 
 /* dashboard tiles (the whole tile is a link to its page) */
@@ -51,18 +62,18 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 [class*="st-key-tile_"] [data-testid="stPageLink"] { position: static !important; height: 0; overflow: visible; }
 [class*="st-key-tile_"] a { position: absolute; inset: 0; opacity: 0; z-index: 5; border-radius: 20px; }
 .tile { padding: 18px 20px; min-height: 124px; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-[class*="st-key-tile_"]:hover .tile { transform: translateY(-3px); border-color: #7FFF00; box-shadow: 0 16px 34px rgba(127,255,0,.16); }
+[class*="st-key-tile_"]:hover .tile { transform: translateY(-3px); border-color: #32CFC0; box-shadow: 0 16px 34px rgba(50,207,192,.16); }
 .tl { color: #94A3B8; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
 .tv { color: #FFFFFF; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; margin-top: .35rem; line-height: 1.15;
   overflow-wrap: break-word; word-wrap: break-word; white-space: normal !important; overflow: visible !important; }
 .ts { color: #94A3B8; font-size: .82rem; margin-top: .45rem; overflow-wrap: break-word; word-wrap: break-word; white-space: normal !important; overflow: visible !important; }
 
-/* important tiles: black text on neon green background */
-.tile-important { background: #7FFF00 !important; border-color: #7FFF00 !important; }
-.tile-important .tl { color: #0B0F17 !important; }
-.tile-important .tv { color: #0B0F17 !important; }
-.tile-important .ts { color: #0B0F17 !important; }
-[class*="st-key-tile_"]:hover .tile-important { border-color: #9FFF33 !important; box-shadow: 0 16px 34px rgba(127,255,0,.16); }
+/* primary tile: dark text on a restrained premium turquoise gradient */
+.tile-important { background: linear-gradient(135deg, #32CFC0 0%, #20AA91 100%) !important; border-color: rgba(91,224,210,.72) !important; }
+.tile-important .tl { color: #070D12 !important; }
+.tile-important .tv { color: #070D12 !important; }
+.tile-important .ts { color: #070D12 !important; }
+[class*="st-key-tile_"]:hover .tile-important { border-color: #A1E8D8 !important; box-shadow: 0 16px 34px rgba(50,207,192,.18); }
 
 /* compact tiles: smaller for count values that don't need much space */
 .tile-compact { padding: 12px 14px !important; min-height: 96px !important; }
@@ -74,7 +85,7 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 .pnl-card { padding: 22px 24px 8px; }
 .pnl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .pnl-title { font-size: 1.05rem; font-weight: 800; color: #F8FAFC; letter-spacing: -0.01em; }
-.pnl-badge { background: rgba(127,255,0,.14); color: #BEF264; font-size: .68rem; font-weight: 700;
+.pnl-badge { background: rgba(50,207,192,.14); color: #A1E8D8; font-size: .68rem; font-weight: 700;
   text-transform: uppercase; letter-spacing: .05em; padding: .32rem .75rem; border-radius: 999px; white-space: nowrap; }
 .pnl-cols, .pnl-row { display: grid; grid-template-columns: 1fr 150px 86px; align-items: center; column-gap: .6rem; }
 .pnl-cols { padding: 0 .5rem .6rem; }
@@ -86,7 +97,7 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 .pnl-row.hl.hb { background: rgba(30,38,64,.6); }
 .pnl-row .pnl-amt, .pnl-row .pnl-pct { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .t-ink { color: #FFFFFF; } .t-muted { color: #94A3B8; } .t-amber { color: #FBBF24; } .t-green { color: #34D399; }
-.t-rose { color: #F87171; } .t-cyan { color: #7FFF00; } .t-purple { color: #C084FC; } .t-blue { color: #60A5FA; }
+.t-rose { color: #F87171; } .t-cyan { color: #32CFC0; } .t-purple { color: #C084FC; } .t-blue { color: #60A5FA; }
 
 /* donut chart legend */
 .dchip-row { display: flex; align-items: center; justify-content: space-between; padding: .6rem .3rem;
@@ -97,9 +108,7 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 .dchip-val { color: #F8FAFC; font-weight: 700; font-variant-numeric: tabular-nums; }
 .dchip-pct { color: #64748B; font-size: .76rem; margin-left: .45rem; }
 
-/* main page tabs (Streamlit's built-in top navigation) — pill-style
-   segmented control like the reference: one shared chip row, active tab
-   filled solid in neon lime green, inactive tabs dark with subtle borders. */
+/* Main page tabs — restrained turquoise active state with dark inactive tabs. */
 [data-testid="stTopNav"] {
   align-items: center !important;
   padding: .1rem .25rem !important;
@@ -111,7 +120,7 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 }
 [data-testid="stTopNavLink"],
 [data-testid="stTopNavDropdownLink"] {
-  --chip: #7FFF00; --chip-rgb: 127,255,0;
+  --chip: #32CFC0; --chip-rgb: 50,207,192;
   align-items: center !important;
   gap: 0 !important;
   min-height: 1.6rem !important;
@@ -140,25 +149,25 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 }
 [data-testid="stTopNavLink"]:hover,
 [data-testid="stTopNavDropdownLink"]:hover {
-  background: rgba(127,255,0,.08) !important;
+  background: rgba(50,207,192,.08) !important;
   color: #F8FAFC !important;
 }
 [data-testid="stTopNavLink"][aria-current="page"],
 [data-testid="stTopNavDropdownLink"][aria-current="page"] {
   border-radius: 999px !important;
-  background: #7FFF00 !important;
-  color: #0B0F17 !important;
-  box-shadow: 0 0 0 1px rgba(127,255,0,.25), inset 0 1px 0 rgba(255,255,255,.2) !important;
+  background: #32CFC0 !important;
+  color: #070D12 !important;
+  box-shadow: 0 0 0 1px rgba(50,207,192,.25), inset 0 1px 0 rgba(255,255,255,.2) !important;
 }
 [data-testid="stTopNavLink"]:focus-visible,
 [data-testid="stTopNavDropdownLink"]:focus-visible {
-  outline: 2px solid #7FFF00 !important;
+  outline: 2px solid #32CFC0 !important;
   outline-offset: 2px !important;
 }
 [data-testid="stTopNavLink"] *,
 [data-testid="stTopNavDropdownLink"] * { color: inherit !important; }
 [data-testid="stTopNavLink"][aria-current="page"] *,
-[data-testid="stTopNavDropdownLink"][aria-current="page"] * { color: #0B0F17 !important; }
+[data-testid="stTopNavDropdownLink"][aria-current="page"] * { color: #070D12 !important; }
 [data-testid="stTopNavLink"] p,
 [data-testid="stTopNavDropdownLink"] p {
   margin: 0 !important; font-size: .85rem !important; font-weight: 700 !important;
@@ -182,17 +191,16 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
   border-radius: 0 999px 999px 0 !important;
 }
 [data-testid="stTopNavSection"]:hover {
-  background: rgba(127,255,0,.08) !important;
+  background: rgba(50,207,192,.08) !important;
   color: #F8FAFC !important;
 }
 [data-testid="stTopNavPopoverBody"] {
-  padding: .35rem !important; border: 1px solid #1F2937 !important; border-radius: 16px !important;
-  background: #0F172A !important; box-shadow: 0 22px 48px rgba(2,6,23,.45) !important;
+  padding: .35rem !important; border: 1px solid #23343C !important; border-radius: 16px !important;
+  background: #101B24 !important; box-shadow: 0 22px 48px rgba(2,6,23,.45) !important;
 }
 [data-testid="stTopNavDropdownLink"] { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
 
-/* sub-tab switcher used across pages (ui.sections()) — single capsule like the
-   main tabs: active choice filled in neon lime green, no icons. */
+/* Sub-tab switcher — single capsule with a premium turquoise active state. */
 div[role="radiogroup"][aria-label="Section"] {
   display: flex !important; flex-wrap: wrap !important; gap: 0 !important;
   padding: 2px !important; background: rgba(17,24,39,.6) !important;
@@ -201,7 +209,7 @@ div[role="radiogroup"][aria-label="Section"] {
   overflow: visible !important;
 }
 div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_control"] {
-  --chip: #7FFF00; --chip-rgb: 127,255,0;
+  --chip: #32CFC0; --chip-rgb: 50,207,192;
   flex: 0 1 auto !important; height: auto !important; min-height: 2.2rem !important;
   border-radius: 0 !important; margin: 0 !important;
   border: none !important;
@@ -225,25 +233,25 @@ div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_cont
 }
 div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_control"]:hover,
 div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_control"][data-hovered] {
-  background: rgba(127,255,0,.08) !important;
+  background: rgba(50,207,192,.08) !important;
   color: #F8FAFC !important;
 }
 div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_control"][aria-checked="true"],
 div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_control"][data-selected] {
   border-radius: 999px !important;
-  background: #7FFF00 !important;
-  color: #0B0F17 !important;
-  box-shadow: 0 0 0 1px rgba(127,255,0,.25), inset 0 1px 0 rgba(255,255,255,.2) !important;
+  background: #32CFC0 !important;
+  color: #070D12 !important;
+  box-shadow: 0 0 0 1px rgba(50,207,192,.25), inset 0 1px 0 rgba(255,255,255,.2) !important;
   padding: .32rem .55rem !important;
 }
 div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_control"][data-focus-visible] {
-  outline: 2px solid #7FFF00 !important; outline-offset: 2px !important;
+  outline: 2px solid #32CFC0 !important; outline-offset: 2px !important;
 }
 
 /* ORCA custom sidebar base. Width and navigation states are set by sidebar_layout(). */
 [data-testid="stSidebar"] {
-  background: #0B0F17 !important;
-  border-right: 1px solid #1F2937 !important;
+  background: #070D12 !important;
+  border-right: 1px solid #23343C !important;
 }
 [data-testid="stSidebarNav"],
 [data-testid="stSidebarCollapseButton"] {
@@ -291,8 +299,8 @@ def sidebar_layout(expanded=False):
         max-width: {width} !important;
         visibility: visible !important;
         transform: none !important;
-        background: #0B0F17 !important;
-        border-right: 1px solid #1F2937 !important;
+        background: #070D12 !important;
+        border-right: 1px solid #23343C !important;
         transition: width .2s ease, min-width .2s ease, max-width .2s ease !important;
       }}
       [data-testid="stSidebar"] > div:first-child {{
@@ -323,9 +331,9 @@ def sidebar_layout(expanded=False):
         justify-content: center !important;
         gap: .5rem !important;
         padding: .55rem .75rem !important;
-        border: 1px solid #263244 !important;
+        border: 1px solid #263B43 !important;
         border-radius: 12px !important;
-        background: #111827 !important;
+        background: #111C25 !important;
         color: #CBD5E1 !important;
         box-shadow: none !important;
         font-family: inherit !important;
@@ -352,9 +360,9 @@ def sidebar_layout(expanded=False):
         margin: 0 !important;
       }}
       .st-key-orca_nav_header [data-testid="stButton"] button:hover {{
-        border-color: rgba(127,255,0,.5) !important;
-        color: #7FFF00 !important;
-        background: rgba(127,255,0,.07) !important;
+        border-color: rgba(50,207,192,.5) !important;
+        color: #32CFC0 !important;
+        background: rgba(50,207,192,.07) !important;
       }}
       .st-key-orca_nav_items {{
         display: flex;
@@ -383,14 +391,14 @@ def sidebar_layout(expanded=False):
         border-color: rgba(148,163,184,.12) !important;
       }}
       [class*="st-key-orca_nav_item_active_"] [data-testid="stButton"] button {{
-        background: rgba(127,255,0,.12) !important;
-        color: #7FFF00 !important;
-        border-color: rgba(127,255,0,.22) !important;
-        box-shadow: inset 3px 0 0 #7FFF00 !important;
+        background: rgba(50,207,192,.12) !important;
+        color: #32CFC0 !important;
+        border-color: rgba(50,207,192,.22) !important;
+        box-shadow: inset 3px 0 0 #32CFC0 !important;
       }}
       [class*="st-key-orca_nav_item_active_"] [data-testid="stButton"] button:hover {{
-        background: rgba(127,255,0,.16) !important;
-        color: #7FFF00 !important;
+        background: rgba(50,207,192,.16) !important;
+        color: #32CFC0 !important;
       }}
       .st-key-orca_nav_items [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
         color: inherit !important;

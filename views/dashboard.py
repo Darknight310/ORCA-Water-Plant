@@ -114,18 +114,45 @@ with left:
     ])
 
 with right:
-    st.markdown("#### Net Sales")
+    st.markdown("#### Where Net Sales Go")
+    st.caption("A clear breakdown of the money generated from sales.")
+
+    # These four components reconcile to Net Sales. Owner Draws are excluded
+    # because they are withdrawals of profit, not a cost of generating sales.
     parts = {
-        "Cost Of Goods": max(p["cogs"], 0),
+        "Cost Of Goods Sold": max(p["cogs"], 0),
         "Damage & Wastage": max(p["damage_loss"], 0),
         "Operating Expenses": max(p["operating_expenses"], 0),
-        "Owner Draws": max(p["owner_draws"], 0),
-        "Current Profit": max(p["net_retained_profit"], 0),
+        "Operating Profit": max(p["operating_net_profit"], 0),
     }
-    if sum(parts.values()) > 0:
-        ui.donut(parts, center_label="Net Sales", center_value=net)
+    breakdown_total = sum(parts.values())
+    reconciles = abs(breakdown_total - net) <= 0.01
+    has_negative_component = p["operating_net_profit"] < -0.01
+
+    if net > 0 and reconciles and not has_negative_component:
+        ui.donut(parts, center_label="Net Sales", center_value=net, height=260)
+    elif net <= 0:
+        st.info("The Net Sales breakdown will appear once you have sales.")
     else:
-        st.info("The chart appears once you have sales.")
+        st.info(
+            "The donut is hidden because the current figures cannot be represented "
+            "as a positive breakdown that reconciles to Net Sales."
+        )
+
+    # These are shown separately: owner withdrawals do not belong inside the
+    # Net Sales breakdown, and retained profit is measured after those draws.
+    st.markdown("**After Owner Draws**")
+    o1, o2 = st.columns(2)
+    with o1:
+        st.metric("Owner Draws", "PKR " + ui.money(p["owner_draws"]))
+    with o2:
+        is_loss = p["net_retained_profit"] < 0
+        st.metric(
+            "Current Profit",
+            "PKR " + ui.money(p["net_retained_profit"]),
+            delta="Loss" if is_loss else "Profit",
+            delta_color="inverse" if is_loss else "normal",
+        )
 
 st.write("")
 a, b = st.columns(2, gap="large")

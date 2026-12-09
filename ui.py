@@ -330,7 +330,7 @@ div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_cont
   font-size: 0 !important;
 }
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] p,
-[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] span {
+[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] span:not([data-testid="stIconMaterial"]) {
   display: none !important;
 }
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"],

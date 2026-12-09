@@ -156,9 +156,9 @@ with right:
             min-width: 0;
             box-sizing: border-box;
             padding: 14px 15px;
-            border: 1px solid #1F2937;
+            border: 1px solid #23343C;
             border-radius: 18px;
-            background: #111827;
+            background: #111C25;
             box-shadow: 0 8px 22px rgba(0,0,0,.16);
         }
         .after-draw-label {

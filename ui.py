@@ -312,13 +312,44 @@ def sidebar_layout(expanded=False):
         letter-spacing: .08em !important;
         margin: .3rem 0 .8rem .25rem !important;
       }}
+      .st-key-orca_nav_header [data-testid="stButton"] {{
+        width: 100% !important;
+      }}
       .st-key-orca_nav_header [data-testid="stButton"] button {{
+        width: 100% !important;
         min-height: 2.75rem !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: .5rem !important;
+        padding: .55rem .75rem !important;
         border: 1px solid #263244 !important;
         border-radius: 12px !important;
         background: #111827 !important;
         color: #CBD5E1 !important;
         box-shadow: none !important;
+        font-family: inherit !important;
+        font-size: .88rem !important;
+        font-weight: 600 !important;
+        letter-spacing: normal !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+      }}
+      .st-key-orca_nav_header [data-testid="stButton"] button p {{
+        margin: 0 !important;
+        padding: 0 !important;
+        color: inherit !important;
+        font-family: inherit !important;
+        font-size: .88rem !important;
+        font-weight: 600 !important;
+        letter-spacing: normal !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+      }}
+      .st-key-orca_nav_header [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
+        color: inherit !important;
+        font-size: 1.05rem !important;
+        margin: 0 !important;
       }}
       .st-key-orca_nav_header [data-testid="stButton"] button:hover {{
         border-color: rgba(127,255,0,.5) !important;

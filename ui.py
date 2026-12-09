@@ -240,172 +240,14 @@ div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_cont
   outline: 2px solid #7FFF00 !important; outline-offset: 2px !important;
 }
 
-/* ORCA compact navigation rail: always-visible icons when collapsed,
-   with the native Streamlit sidebar control expanding it to a full menu. */
+/* ORCA custom sidebar base. Width and navigation states are set by sidebar_layout(). */
 [data-testid="stSidebar"] {
   background: #0B0F17 !important;
   border-right: 1px solid #1F2937 !important;
-  min-width: 76px !important;
-  max-width: 260px !important;
-  transition: width .22s ease, min-width .22s ease, max-width .22s ease !important;
-  visibility: visible !important;
 }
-[data-testid="stSidebar"][aria-expanded="true"] {
-  width: 260px !important;
-  min-width: 260px !important;
-}
-[data-testid="stSidebar"][aria-expanded="false"] {
-  width: 76px !important;
-  min-width: 76px !important;
-  max-width: 76px !important;
-  transform: none !important;
-}
-[data-testid="stSidebar"] > div:first-child {
-  width: 100% !important;
-}
-[data-testid="stSidebarNav"] {
-  padding: 1rem .45rem !important;
-}
-[data-testid="stSidebarNavLink"] {
-  display: flex !important;
-  align-items: center !important;
-  gap: .7rem !important;
-  min-height: 2.8rem !important;
-  margin: 0 .18rem .48rem .18rem !important;
-  padding: .55rem .7rem !important;
-  border: 1px solid rgba(148,163,184,.12) !important;
-  border-radius: 13px !important;
-  background: rgba(17,24,39,.6) !important;
-  color: #94A3B8 !important;
-  text-decoration: none !important;
-  font-weight: 600 !important;
-  font-size: .85rem !important;
-  transition: all .18s ease !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-}
-[data-testid="stSidebarNavLink"]:hover {
-  border-color: rgba(127,255,0,.45) !important;
-  background: rgba(127,255,0,.08) !important;
-  color: #F8FAFC !important;
-}
-[data-testid="stSidebarNavLink"][aria-current="page"] {
-  border-color: #7FFF00 !important;
-  background: rgba(127,255,0,.13) !important;
-  color: #7FFF00 !important;
-  box-shadow: inset 3px 0 0 #7FFF00 !important;
-}
-[data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"],
-[data-testid="stSidebarNavLink"] svg {
-  display: inline-flex !important;
-  flex: 0 0 1.35rem !important;
-  width: 1.35rem !important;
-  min-width: 1.35rem !important;
-  height: 1.35rem !important;
-  align-items: center !important;
-  justify-content: center !important;
-  color: inherit !important;
-}
-[data-testid="stSidebarNavLink"] p,
-[data-testid="stSidebarNavLink"] span {
-  margin: 0 !important;
-  font-size: .85rem !important;
-  font-weight: 600 !important;
-  color: inherit !important;
-}
-/* Collapsed state: retain a slim icon rail and center each navigation icon. */
-[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNav"] {
-  padding: 1rem .35rem !important;
-}
-[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] {
-  justify-content: center !important;
-  gap: 0 !important;
-  width: 2.9rem !important;
-  min-width: 2.9rem !important;
-  height: 2.9rem !important;
-  min-height: 2.9rem !important;
-  margin: 0 auto .55rem auto !important;
-  padding: .55rem !important;
-  border-radius: 13px !important;
-  font-size: 0 !important;
-}
-[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] p,
-[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] span:not([data-testid="stIconMaterial"]) {
+[data-testid="stSidebarNav"],
+[data-testid="stSidebarCollapseButton"] {
   display: none !important;
-}
-[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"],
-[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] svg {
-  display: inline-flex !important;
-  margin: 0 !important;
-}
-[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"][aria-current="page"] {
-  background: #7FFF00 !important;
-  color: #0B0F17 !important;
-  box-shadow: 0 0 0 1px rgba(127,255,0,.25) !important;
-}
-/* Keep the built-in expand/collapse control visible in both states. */
-[data-testid="stSidebar"] button,
-[data-testid="stSidebarCollapsedControl"] button {
-  color: #E2E8F0 !important;
-}
-@media (max-width: 768px) {
-  [data-testid="stSidebar"][aria-expanded="false"] {
-    width: 64px !important;
-    min-width: 64px !important;
-    max-width: 64px !important;
-  }
-  [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarNavLink"] {
-    width: 2.55rem !important;
-    min-width: 2.55rem !important;
-    height: 2.55rem !important;
-    min-height: 2.55rem !important;
-  }
-}
-
-/* phone layout: switches automatically on screens up to 768px wide */
-@media (max-width: 768px) {
-  .block-container { padding: 5rem .8rem 2rem .8rem; }
-  .pg-title { font-size: 1.5rem; }
-  /* every tile is exactly the same height, so rows can never overlap */
-  .tile { height: 128px; min-height: 0; padding: 12px 14px; overflow: hidden; }
-  .tl { font-size: .64rem; line-height: 1.25; min-height: 2.5em; display: -webkit-box;
-        -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .tv { font-size: clamp(.95rem, 4.6vw, 1.25rem); margin-top: .25rem; }
-  .ts { font-size: .72rem; margin-top: .3rem; }
-  [class*="st-key-tile_"] { margin-bottom: .2rem; }
-  [data-testid="stMetric"] { min-height: 92px; padding: 14px 16px; }
-  [data-testid="stMetricValue"], [data-testid="stMetricValue"] div { font-size: 1.3rem; }
-  .card { padding: 14px 12px; }
-  .pnl-card { padding: 16px 14px 6px; }
-  .pnl-title { font-size: .95rem; }
-  .pnl-badge { font-size: .6rem; padding: .25rem .55rem; }
-  .pnl-cols, .pnl-row { grid-template-columns: 1fr 108px 58px; column-gap: .3rem; }
-  .pnl-row { padding: .7rem .3rem; font-size: .8rem; }
-  .pnl-cols span { font-size: .6rem; }
-  .dchip-row { font-size: .78rem; padding: .5rem .2rem; }
-  .dchip-val { font-size: .8rem; }
-  .dchip-pct { font-size: .68rem; }
-  [data-testid="stTopNav"] { padding: .1rem .25rem !important; }
-  [data-testid="stTopNavLink"],
-  [data-testid="stTopNavSection"] { min-height: 1.6rem !important; }
-  [data-testid="stTopNavLink"] { padding: .12rem .45rem !important; }
-  [data-testid="stTopNavLink"] p { font-size: .8rem !important; }
-  [data-testid="stTopNavLink"] [data-testid="stIconMaterial"],
-  div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_control"] [data-testid="stIconMaterial"] {
-    display: none !important;
-  }
-  div[role="radiogroup"][aria-label="Section"] { gap: 0 !important; }
-  div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_control"] {
-    min-height: 2.32rem !important; padding: .3rem .6rem !important;
-  }
-  div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_control"] p {
-    font-size: .8rem !important;
-  }
-  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(4)),
-  [data-testid="stHorizontalBlock"]:has(> [data-testid="column"]:nth-child(4)) { flex-wrap: wrap !important; gap: .7rem !important; }
-  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(4)) > [data-testid="stColumn"],
-  [data-testid="stHorizontalBlock"]:has(> [data-testid="column"]:nth-child(4)) > [data-testid="column"] {
-    flex: 1 1 calc(50% - .7rem) !important; min-width: calc(50% - .7rem) !important; }
 }
 </style>
 """
@@ -416,44 +258,9 @@ def inject_css():
 
 
 def sidebar_layout(expanded=False):
-    """Apply the width and compact/expanded presentation for ORCA's custom nav rail."""
+    """Style ORCA's custom button navigation as a slim icon rail or a clean full menu."""
     width = "260px" if expanded else "76px"
-    compact_rules = "" if expanded else """
-    [data-testid="stSidebar"] [data-testid="stPageLink"] p {
-      display: none !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stPageLink"],
-    [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {
-      font-size: 0 !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stPageLink"] [data-testid="stIconMaterial"],
-    [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] {
-      font-size: 1.35rem !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stButton"] p {
-      display: none !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stPageLink"] {
-      justify-content: center !important;
-      padding-left: .5rem !important;
-      padding-right: .5rem !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stPageLink"] [data-testid="stIconMaterial"],
-    [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"],
-    [data-testid="stSidebar"] [data-testid="stPageLink"] svg,
-    [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] svg {
-      margin: 0 !important;
-      display: inline-flex !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stButton"] button {
-      width: 2.8rem !important;
-      min-width: 2.8rem !important;
-      padding-left: 0 !important;
-      padding-right: 0 !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-    }
-    """
+    mobile_width = "min(260px, 82vw)" if expanded else "64px"
     st.markdown(f"""
     <style>
       [data-testid="stSidebar"] {{
@@ -469,58 +276,96 @@ def sidebar_layout(expanded=False):
       [data-testid="stSidebar"] > div:first-child {{
         width: {width} !important;
       }}
-      [data-testid="stSidebarNav"] {{ display: none !important; }}
-      [data-testid="stSidebarCollapseButton"] {{ display: none !important; }}
-      [data-testid="stSidebar"] [data-testid="stPageLink"],
-      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {{
-        min-height: 2.8rem !important;
-        margin: 0 0 .45rem 0 !important;
-        padding: .55rem .75rem !important;
-        border: 1px solid rgba(148,163,184,.12) !important;
-        border-radius: 13px !important;
-        background: rgba(17,24,39,.6) !important;
-        color: #94A3B8 !important;
-        font-weight: 600 !important;
-        text-decoration: none !important;
-        transition: all .18s ease !important;
+      [data-testid="stSidebarNav"],
+      [data-testid="stSidebarCollapseButton"] {{
+        display: none !important;
       }}
-      [data-testid="stSidebar"] [data-testid="stPageLink"] a,
-      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {{
-        color: inherit !important;
-        text-decoration: none !important;
+      .st-key-orca_nav_header {{
+        margin: .15rem 0 .85rem 0;
       }}
-      [data-testid="stSidebar"] [data-testid="stPageLink"][aria-current="page"],
-      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] {{
-        border-color: #7FFF00 !important;
-        background: rgba(127,255,0,.13) !important;
+      .st-key-orca_nav_header [data-testid="stMarkdownContainer"] p {{
+        color: #F8FAFC !important;
+        font-size: 1.05rem !important;
+        font-weight: 800 !important;
+        letter-spacing: .08em !important;
+        margin: .3rem 0 .8rem .25rem !important;
+      }}
+      .st-key-orca_nav_header [data-testid="stButton"] button {{
+        min-height: 2.75rem !important;
+        border: 1px solid #263244 !important;
+        border-radius: 12px !important;
+        background: #111827 !important;
+        color: #CBD5E1 !important;
+        box-shadow: none !important;
+      }}
+      .st-key-orca_nav_header [data-testid="stButton"] button:hover {{
+        border-color: rgba(127,255,0,.5) !important;
         color: #7FFF00 !important;
+        background: rgba(127,255,0,.07) !important;
+      }}
+      .st-key-orca_nav_items {{
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+      }}
+      .st-key-orca_nav_items [data-testid="stButton"] {{
+        width: 100%;
+      }}
+      .st-key-orca_nav_items [data-testid="stButton"] button {{
+        width: 100% !important;
+        min-height: 2.85rem !important;
+        justify-content: flex-start !important;
+        border: 1px solid transparent !important;
+        border-radius: 11px !important;
+        background: transparent !important;
+        color: #94A3B8 !important;
+        box-shadow: none !important;
+        padding: .55rem .75rem !important;
+        font-weight: 600 !important;
+        transition: background .16s ease, color .16s ease, border-color .16s ease !important;
+      }}
+      .st-key-orca_nav_items [data-testid="stButton"] button:hover {{
+        background: rgba(148,163,184,.09) !important;
+        color: #F8FAFC !important;
+        border-color: rgba(148,163,184,.12) !important;
+      }}
+      [class*="st-key-orca_nav_item_active_"] [data-testid="stButton"] button {{
+        background: rgba(127,255,0,.12) !important;
+        color: #7FFF00 !important;
+        border-color: rgba(127,255,0,.22) !important;
         box-shadow: inset 3px 0 0 #7FFF00 !important;
       }}
-      [data-testid="stSidebar"] [data-testid="stPageLink"]:hover,
-      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover {{
-        border-color: rgba(127,255,0,.45) !important;
-        background: rgba(127,255,0,.08) !important;
-        color: #F8FAFC !important;
+      [class*="st-key-orca_nav_item_active_"] [data-testid="stButton"] button:hover {{
+        background: rgba(127,255,0,.16) !important;
+        color: #7FFF00 !important;
       }}
-      [data-testid="stSidebar"] [data-testid="stPageLink"] [data-testid="stIconMaterial"],
-      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"],
-      [data-testid="stSidebar"] [data-testid="stPageLink"] svg,
-      [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] svg {{
-        display: inline-flex !important;
-        flex: 0 0 1.35rem !important;
-        width: 1.35rem !important;
-        height: 1.35rem !important;
+      .st-key-orca_nav_items [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
         color: inherit !important;
+        font-size: 1.25rem !important;
       }}
-      [data-testid="stSidebar"] [data-testid="stButton"] button {{
-        border-radius: 12px !important;
+      .st-key-orca_nav_items [data-testid="stButton"] button p {{
+        color: inherit !important;
+        font-size: .88rem !important;
+        font-weight: 600 !important;
       }}
-      {compact_rules}
+      .st-key-orca_nav_items [class*="st-key-orca_nav_item_"] {{
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }}
+      {"".join([])}
       @media (max-width: 768px) {{
         [data-testid="stSidebar"] {{
-          width: {"64px" if not expanded else "min(260px, 82vw)"} !important;
-          min-width: {"64px" if not expanded else "min(260px, 82vw)"} !important;
-          max-width: {"64px" if not expanded else "min(260px, 82vw)"} !important;
+          width: {mobile_width} !important;
+          min-width: {mobile_width} !important;
+          max-width: {mobile_width} !important;
+        }}
+        .st-key-orca_nav_items [data-testid="stButton"] button {{
+          justify-content: center !important;
+          padding-left: .35rem !important;
+          padding-right: .35rem !important;
         }}
       }}
     </style>

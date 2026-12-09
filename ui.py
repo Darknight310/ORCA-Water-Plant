@@ -18,32 +18,23 @@ CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 .stApp, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label,
 .stApp input, .stApp textarea, .stApp button { font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif; }
-html, body { background: #070D12 !important; }
-[data-testid="stAppViewContainer"] { background: transparent !important; }
-body::before {
-  content: "";
-  position: fixed;
-  inset: -42px;
-  z-index: 0;
-  pointer-events: none;
-  background-image: url("data:image/webp;base64,__ORCA_LIQUID_BG__");
-  background-position: center center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  filter: blur(34px) saturate(.82);
-  opacity: .28;
-  transform: scale(1.04);
+html, body, [data-testid="stAppViewContainer"] {
+  background: #070D12 !important;
 }
 .stApp {
-  position: relative;
-  z-index: 1;
-  background-color: rgba(7,13,18,.76) !important;
+  background-color: #070D12 !important;
   background-image:
+    linear-gradient(rgba(7,13,18,.78), rgba(7,13,18,.78)),
+    url("data:image/webp;base64,__ORCA_LIQUID_BG__"),
     radial-gradient(ellipse at 12% 8%, rgba(32,170,145,.105) 0%, rgba(32,170,145,0) 38%),
     radial-gradient(ellipse at 88% 24%, rgba(50,207,192,.075) 0%, rgba(50,207,192,0) 34%),
     radial-gradient(ellipse at 52% 100%, rgba(20,109,101,.075) 0%, rgba(20,109,101,0) 42%) !important;
+  background-position: center center, center center, center, center, center !important;
+  background-size: cover, cover, auto, auto, auto !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
   background-attachment: fixed !important;
 }
+[data-testid="stMain"], [data-testid="stMainBlockContainer"] { background: transparent !important; }
 [data-testid="stMain"], [data-testid="stMainBlockContainer"] { background: transparent !important; }
 [data-testid="stHeader"] { background: rgba(7,13,18,.78) !important; }
 #MainMenu, footer { visibility: hidden; }

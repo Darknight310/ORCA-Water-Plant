@@ -92,6 +92,72 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 .tile-compact .tv { font-size: 1.35rem !important; }
 .tile-compact .ts { font-size: .72rem !important; margin-top: .3rem !important; }
 
+/* Mobile layout: reserve a real content lane beside the custom navigation rail. */
+@media (max-width: 768px) {
+  html, body, [data-testid="stAppViewContainer"], .stApp { overflow-x: hidden !important; }
+  [data-testid="stMain"] {
+    width: calc(100% - 64px) !important;
+    max-width: calc(100% - 64px) !important;
+    min-width: 0 !important;
+    margin-left: 64px !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  [data-testid="stMainBlockContainer"], .block-container {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 4.25rem .85rem 2rem !important;
+  }
+  .pg-title { font-size: clamp(1.35rem, 5vw, 1.8rem) !important; overflow-wrap: anywhere !important; }
+  .pg-sub { font-size: .88rem !important; overflow-wrap: anywhere !important; }
+  [class*="st-key-tile_"], .tile, .card, [data-testid="stMetric"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .tv, [data-testid="stMetricValue"], [data-testid="stMetricValue"] div {
+    font-size: clamp(1.25rem, 5vw, 1.65rem) !important;
+    overflow-wrap: anywhere !important;
+  }
+  div[role="radiogroup"][aria-label="Section"] {
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    border-radius: 16px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  div[role="radiogroup"][aria-label="Section"]::-webkit-scrollbar { display: none !important; }
+  div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_control"] {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  [data-testid="stDataFrame"], [data-testid="stTable"] {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+  .pnl-card { max-width: 100% !important; overflow-x: auto !important; }
+  .pnl-cols, .pnl-row { min-width: 430px !important; }
+  input, textarea, [data-baseweb="select"], [data-baseweb="input"] {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  [data-testid="stHorizontalBlock"] {
+    flex-wrap: wrap !important;
+    gap: .65rem !important;
+  }
+  [data-testid="stColumn"] {
+    min-width: 100% !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
+}
+ 
 /* profit & loss card */
 .pnl-card { padding: 22px 24px 8px; }
 .pnl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
@@ -438,15 +504,40 @@ def sidebar_layout(expanded=False):
       }}
       {compact_rules}
       @media (max-width: 768px) {{
+        /* Keep the preferred compact rail, but reserve its width in the page layout. */
         [data-testid="stSidebar"] {{
-          width: {mobile_width} !important;
-          min-width: {mobile_width} !important;
-          max-width: {mobile_width} !important;
+          position: fixed !important;
+          left: 0 !important;
+          top: 0 !important;
+          height: 100dvh !important;
+          width: 64px !important;
+          min-width: 64px !important;
+          max-width: 64px !important;
+          flex: 0 0 64px !important;
+          transform: none !important;
+          visibility: visible !important;
+          z-index: 1000 !important;
         }}
+        [data-testid="stSidebar"] > div:first-child {{
+          width: 64px !important;
+          min-width: 64px !important;
+          height: 100% !important;
+        }}
+        .st-key-orca_nav_header [data-testid="stMarkdownContainer"] {{
+          display: none !important;
+        }}
+        .st-key-orca_nav_header [data-testid="stButton"] button,
         .st-key-orca_nav_items [data-testid="stButton"] button {{
-          justify-content: center !important;
+          width: 2.8rem !important;
+          min-width: 2.8rem !important;
+          margin-left: auto !important;
+          margin-right: auto !important;
           padding-left: .35rem !important;
           padding-right: .35rem !important;
+          justify-content: center !important;
+        }}
+        .st-key-orca_nav_items [data-testid="stButton"] button p {{
+          display: none !important;
         }}
       }}
     </style>

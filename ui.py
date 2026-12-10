@@ -66,6 +66,23 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 .stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primary"]:hover { background: #5BE0D2 !important; color: #070D12 !important; border-color: #5BE0D2 !important; }
 [data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] { border-radius: 12px !important; }
 
+
+.stFormSubmitButton > button[kind="primary"],
+[data-testid="stFormSubmitButton"] button,
+button[kind="primary"] {
+  background: #32CFC0 !important;
+  color: #071216 !important;
+  border: 1px solid #32CFC0 !important;
+  box-shadow: 0 0 0 1px rgba(50,207,192,.12) !important;
+}
+.stFormSubmitButton > button[kind="primary"]:hover,
+[data-testid="stFormSubmitButton"] button:hover,
+button[kind="primary"]:hover {
+  background: #5BE0D2 !important;
+  border-color: #5BE0D2 !important;
+  color: #071216 !important;
+}
+
 /* dashboard tiles (the whole tile is a link to its page) */
 [class*="st-key-tile_"] { position: relative; gap: 0 !important; }
 [class*="st-key-tile_"] [data-testid="stElementContainer"] { animation: none; }
@@ -92,14 +109,14 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 .tile-compact .tv { font-size: 1.35rem !important; }
 .tile-compact .ts { font-size: .72rem !important; margin-top: .3rem !important; }
 
-/* Mobile layout: reserve a real content lane beside the custom navigation rail. */
+/* Mobile layout: full-width content; navigation opens only when requested. */
 @media (max-width: 768px) {
   html, body, [data-testid="stAppViewContainer"], .stApp { overflow-x: hidden !important; }
   [data-testid="stMain"] {
-    width: calc(100% - 64px) !important;
-    max-width: calc(100% - 64px) !important;
+    width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
-    margin-left: 64px !important;
+    margin-left: 0 !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
   }
@@ -350,29 +367,36 @@ def inject_css():
 
 
 def sidebar_layout(expanded=False):
-    """Style ORCA's custom button navigation as a slim icon rail or a clean full menu."""
-    width = "260px" if expanded else "76px"
-    mobile_width = "min(260px, 82vw)" if expanded else "64px"
+    """Show only a floating expander while collapsed; reveal the full menu on demand."""
+    width = "260px" if expanded else "0px"
     compact_rules = "" if expanded else """
-      .st-key-orca_nav_header [data-testid="stMarkdownContainer"] {
+      [data-testid="stSidebar"] .st-key-orca_nav_items,
+      [data-testid="stSidebar"] .st-key-orca_nav_header [data-testid="stMarkdownContainer"] {
         display: none !important;
       }
-      .st-key-orca_nav_header [data-testid="stButton"] button {
-        width: 2.8rem !important;
-        min-width: 2.8rem !important;
-        margin: 0 auto !important;
-        padding: .5rem 0 !important;
-        justify-content: center !important;
+      [data-testid="stSidebar"] .st-key-orca_nav_header {
+        position: fixed !important;
+        left: 0 !important;
+        top: 42% !important;
+        width: 3.25rem !important;
+        z-index: 1100 !important;
+        margin: 0 !important;
       }
-      .st-key-orca_nav_items [data-testid="stButton"] button {
-        width: 2.8rem !important;
-        min-width: 2.8rem !important;
-        margin: 0 auto !important;
-        padding: .5rem 0 !important;
-        justify-content: center !important;
+      [data-testid="stSidebar"] .st-key-orca_nav_header [data-testid="stButton"] {
+        width: 3.25rem !important;
       }
-      .st-key-orca_nav_items [data-testid="stButton"] button p {
-        display: none !important;
+      [data-testid="stSidebar"] .st-key-orca_nav_header [data-testid="stButton"] button {
+        width: 3.1rem !important;
+        min-width: 3.1rem !important;
+        min-height: 3.5rem !important;
+        margin: 0 !important;
+        padding: .5rem !important;
+        justify-content: center !important;
+        border: 1px solid #263B43 !important;
+        border-radius: 0 16px 16px 0 !important;
+        background: #111C25 !important;
+        color: #CBD5E1 !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,.28) !important;
       }
     """
     st.markdown(f"""
@@ -381,14 +405,19 @@ def sidebar_layout(expanded=False):
         width: {width} !important;
         min-width: {width} !important;
         max-width: {width} !important;
+        flex: 0 0 {width} !important;
         visibility: visible !important;
         transform: none !important;
+        overflow: visible !important;
         background: #070D12 !important;
-        border-right: 1px solid #23343C !important;
+        border-right: {("1px solid #23343C" if expanded else "0")} !important;
         transition: width .2s ease, min-width .2s ease, max-width .2s ease !important;
+        z-index: 1050 !important;
       }}
       [data-testid="stSidebar"] > div:first-child {{
         width: {width} !important;
+        min-width: {width} !important;
+        overflow: visible !important;
       }}
       [data-testid="stSidebarNav"],
       [data-testid="stSidebarCollapseButton"] {{
@@ -504,40 +533,21 @@ def sidebar_layout(expanded=False):
       }}
       {compact_rules}
       @media (max-width: 768px) {{
-        /* Keep the preferred compact rail, but reserve its width in the page layout. */
         [data-testid="stSidebar"] {{
           position: fixed !important;
           left: 0 !important;
           top: 0 !important;
           height: 100dvh !important;
-          width: 64px !important;
-          min-width: 64px !important;
-          max-width: 64px !important;
-          flex: 0 0 64px !important;
-          transform: none !important;
-          visibility: visible !important;
-          z-index: 1000 !important;
+          width: {("min(260px, 86vw)" if expanded else "0px")} !important;
+          min-width: {("min(260px, 86vw)" if expanded else "0px")} !important;
+          max-width: {("min(260px, 86vw)" if expanded else "0px")} !important;
+          flex: 0 0 {("min(260px, 86vw)" if expanded else "0px")} !important;
+          z-index: 1050 !important;
         }}
         [data-testid="stSidebar"] > div:first-child {{
-          width: 64px !important;
-          min-width: 64px !important;
+          width: {("min(260px, 86vw)" if expanded else "0px")} !important;
+          min-width: {("min(260px, 86vw)" if expanded else "0px")} !important;
           height: 100% !important;
-        }}
-        .st-key-orca_nav_header [data-testid="stMarkdownContainer"] {{
-          display: none !important;
-        }}
-        .st-key-orca_nav_header [data-testid="stButton"] button,
-        .st-key-orca_nav_items [data-testid="stButton"] button {{
-          width: 2.8rem !important;
-          min-width: 2.8rem !important;
-          margin-left: auto !important;
-          margin-right: auto !important;
-          padding-left: .35rem !important;
-          padding-right: .35rem !important;
-          justify-content: center !important;
-        }}
-        .st-key-orca_nav_items [data-testid="stButton"] button p {{
-          display: none !important;
         }}
       }}
     </style>

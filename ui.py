@@ -351,6 +351,30 @@ div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_cont
 [data-testid="stSidebarCollapseButton"] {
   display: none !important;
 }
+/* Sidebar content must scroll so lower controls remain reachable on desktop and mobile. */
+[data-testid="stSidebarContent"],
+[data-testid="stSidebarUserContent"] {
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+  padding-bottom: 1.5rem !important;
+}
+.st-key-orca_sidebar_actions {
+  display: block !important;
+  width: 100% !important;
+  padding: .25rem 0 .75rem 0 !important;
+  margin-top: .25rem !important;
+  visibility: visible !important;
+}
+.st-key-orca_sidebar_actions [data-testid="stButton"],
+.st-key-orca_sidebar_actions [data-testid="stDownloadButton"],
+.st-key-orca_sidebar_actions [data-testid="stButton"] button,
+.st-key-orca_sidebar_actions [data-testid="stDownloadButton"] button {
+  width: 100% !important;
+  visibility: visible !important;
+}
 </style>
 """
 

@@ -230,19 +230,20 @@ with st.sidebar:
 
     if sidebar_expanded:
         st.divider()
-        st.caption("Backup")
-        if st.button("Prepare Excel Backup", use_container_width=True):
-            try:
-                st.session_state["backup"] = db.export_all()
-            except Exception as e:
-                st.error("Backup failed: " + str(e))
-        if "backup" in st.session_state:
-            st.download_button("Download Backup", st.session_state["backup"],
-                               file_name="ORCA_backup_" + dt.date.today().isoformat() + ".xlsx",
-                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                               use_container_width=True)
-        if st.button("Sign Out", use_container_width=True):
-            st.session_state.clear()
-            st.rerun()
+        with st.container(key="orca_sidebar_actions"):
+            st.caption("Backup")
+            if st.button("Prepare Excel Backup", key="orca_prepare_backup", use_container_width=True):
+                try:
+                    st.session_state["backup"] = db.export_all()
+                except Exception as e:
+                    st.error("Backup failed: " + str(e))
+            if "backup" in st.session_state:
+                st.download_button("Download Backup", st.session_state["backup"],
+                                   file_name="ORCA_backup_" + dt.date.today().isoformat() + ".xlsx",
+                                   mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                   use_container_width=True)
+            if st.button("Sign Out", key="orca_sign_out", use_container_width=True):
+                st.session_state.clear()
+                st.rerun()
 
 nav.run()

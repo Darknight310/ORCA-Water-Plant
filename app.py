@@ -204,10 +204,10 @@ with st.sidebar:
         if sidebar_expanded:
             st.markdown("**ORCA**")
         if st.button(
-            "Collapse menu" if sidebar_expanded else "",
+            "Close menu" if sidebar_expanded else "Open menu",
             key="orca_sidebar_toggle",
-            icon=":material/chevron_left:" if sidebar_expanded else ":material/chevron_right:",
-            help="Collapse navigation" if sidebar_expanded else "Expand navigation",
+            icon=":material/close:" if sidebar_expanded else ":material/menu:",
+            help="Close navigation" if sidebar_expanded else "Open navigation",
             use_container_width=True,
         ):
             st.session_state["orca_sidebar_expanded"] = not sidebar_expanded

@@ -186,13 +186,13 @@ except TypeError:
     nav = st.navigation(pages)
 
 NAV_ITEMS = [
-    ("views/dashboard.py", "Dashboard", ":material/grid_view:", "dashboard"),
-    ("views/customers.py", "Customers", ":material/diversity_3:", "customers"),
+    ("views/dashboard.py", "Dashboard", ":material/dashboard:", "dashboard"),
+    ("views/customers.py", "Customers", ":material/groups:", "customers"),
     ("views/sales.py", "Sales & Invoices", ":material/point_of_sale:", "sales"),
     ("views/stock.py", "Stock & Production", ":material/warehouse:", "stock"),
-    ("views/suppliers_purchases.py", "Suppliers & Purchases", ":material/local_mall:", "suppliers"),
+    ("views/suppliers_purchases.py", "Suppliers & Purchases", ":material/shopping_bag:", "suppliers"),
     ("views/expenses.py", "Expenses & Draws", ":material/account_balance_wallet:", "expenses"),
-    ("views/reports.py", "Reports", ":material/monitoring:", "reports"),
+    ("views/reports.py", "Reports", ":material/query_stats:", "reports"),
 ]
 st.session_state.setdefault("orca_sidebar_expanded", False)
 sidebar_expanded = st.session_state["orca_sidebar_expanded"]
@@ -201,14 +201,12 @@ current_page_title = getattr(nav, "title", "")
 with st.sidebar:
     ui.sidebar_layout(sidebar_expanded)
     with st.container(key="orca_nav_header"):
-        if sidebar_expanded:
-            st.markdown("**ORCA**")
         if st.button(
-            "Close menu" if sidebar_expanded else "Open menu",
+            "Toggle navigation",
             key="orca_sidebar_toggle",
-            icon=":material/close:" if sidebar_expanded else ":material/menu:",
-            help="Close navigation" if sidebar_expanded else "Open navigation",
-            use_container_width=True,
+            icon=":material/menu:",
+            help=None,
+            use_container_width=False,
         ):
             st.session_state["orca_sidebar_expanded"] = not sidebar_expanded
             st.rerun()
@@ -219,10 +217,10 @@ with st.sidebar:
             item_key = f"orca_nav_item_active_{slug}" if active else f"orca_nav_item_{slug}"
             with st.container(key=item_key):
                 st.button(
-                    title if sidebar_expanded else "",
+                    title,
                     key=f"orca_nav_{slug}",
                     icon=icon,
-                    help=title,
+                    help=None,
                     use_container_width=sidebar_expanded,
                     on_click=st.switch_page,
                     args=(page_path,),

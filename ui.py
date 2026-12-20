@@ -391,74 +391,9 @@ def inject_css():
 
 
 def sidebar_layout(expanded=False):
-    """Slim icon rail when collapsed, full menu when expanded.
-       Hamburger toggle at top-left of the sidebar."""
+    """Set responsive dimensions and styling for the custom icon-first sidebar."""
     width = "260px" if expanded else "76px"
-    mobile_width = "min(260px, 86vw)" if expanded else "76px"
-
-    # When collapsed: hide text labels, show only icons
-    hide_text_rules = """
-      /* Hide ORCA text logo when collapsed */
-      .st-key-orca_nav_header [data-testid="stMarkdownContainer"] {
-        display: none !important;
-      }
-      /* Hide nav item text when collapsed — icons only */
-      .st-key-orca_nav_items [data-testid="stButton"] button p {
-        display: none !important;
-      }
-      /* Center icons when collapsed */
-      .st-key-orca_nav_items [data-testid="stButton"] button {
-        justify-content: center !important;
-        padding: .55rem 0 !important;
-      }
-      .st-key-orca_nav_items [data-testid="stButton"] button [data-testid="stIconMaterial"] {
-        font-size: 1.5rem !important;
-      }
-      /* Hamburger toggle styling when collapsed */
-      .st-key-orca_nav_header [data-testid="stButton"] button {
-        justify-content: center !important;
-        padding: .55rem 0 !important;
-      }
-      .st-key-orca_nav_header [data-testid="stButton"] button p {
-        display: none !important;
-      }
-      .st-key-orca_nav_header [data-testid="stButton"] button [data-testid="stIconMaterial"] {
-        font-size: 1.5rem !important;
-      }
-    """
-
-    # When expanded: show text labels
-    show_text_rules = """
-      /* Show ORCA text logo when expanded */
-      .st-key-orca_nav_header [data-testid="stMarkdownContainer"] {
-        display: block !important;
-      }
-      /* Show nav item text when expanded */
-      .st-key-orca_nav_items [data-testid="stButton"] button p {
-        display: block !important;
-      }
-      /* Left-align content when expanded */
-      .st-key-orca_nav_items [data-testid="stButton"] button {
-        justify-content: flex-start !important;
-        padding: .55rem .75rem !important;
-      }
-      .st-key-orca_nav_items [data-testid="stButton"] button [data-testid="stIconMaterial"] {
-        font-size: 1.3rem !important;
-      }
-      /* Hamburger toggle styling when expanded */
-      .st-key-orca_nav_header [data-testid="stButton"] button {
-        justify-content: flex-start !important;
-        padding: .55rem .75rem !important;
-      }
-      .st-key-orca_nav_header [data-testid="stButton"] button p {
-        display: block !important;
-      }
-      .st-key-orca_nav_header [data-testid="stButton"] button [data-testid="stIconMaterial"] {
-        font-size: 1.1rem !important;
-      }
-    """
-
-    text_rules = hide_text_rules if not expanded else show_text_rules
+    mobile_width = "min(280px, 88vw)" if expanded else "60px"
 
     st.markdown(f"""
     <style>
@@ -471,7 +406,7 @@ def sidebar_layout(expanded=False):
         transform: none !important;
         overflow: visible !important;
         background: #070D12 !important;
-        border-right: {("1px solid #23343C" if expanded else "1px solid #23343C")} !important;
+        border-right: 1px solid #23343C !important;
         transition: width .2s ease, min-width .2s ease, max-width .2s ease !important;
         z-index: 1050 !important;
       }}
@@ -485,51 +420,62 @@ def sidebar_layout(expanded=False):
         display: none !important;
       }}
       .st-key-orca_nav_header {{
-        margin: .15rem 0 .85rem 0;
-      }}
-      .st-key-orca_nav_header [data-testid="stMarkdownContainer"] p {{
-        color: #F8FAFC !important;
-        font-size: 1.05rem !important;
-        font-weight: 800 !important;
-        letter-spacing: .08em !important;
-        margin: .3rem 0 .8rem .25rem !important;
-      }}
-      .st-key-orca_nav_header [data-testid="stButton"] {{
-        width: 100% !important;
-      }}
-      .st-key-orca_nav_header [data-testid="stButton"] button {{
-        width: 100% !important;
-        min-height: 2.75rem !important;
         display: flex !important;
         align-items: center !important;
+        justify-content: flex-start !important;
+        min-height: 48px !important;
+        margin: .25rem 0 .75rem 0 !important;
+        padding: 0 !important;
+      }}
+      .st-key-orca_nav_header [data-testid="stButton"] {{
+        width: 44px !important;
+        min-width: 44px !important;
+        margin: 0 !important;
+      }}
+      .st-key-orca_nav_header [data-testid="stButton"] button {{
+        width: 44px !important;
+        min-width: 44px !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         border: 1px solid #263B43 !important;
         border-radius: 12px !important;
         background: #111C25 !important;
         color: #CBD5E1 !important;
         box-shadow: none !important;
-        font-family: inherit !important;
-        font-size: .88rem !important;
-        font-weight: 600 !important;
-        letter-spacing: normal !important;
-        line-height: 1.2 !important;
-        text-align: center !important;
       }}
       .st-key-orca_nav_header [data-testid="stButton"] button:hover {{
         border-color: rgba(50,207,192,.5) !important;
         color: #32CFC0 !important;
         background: rgba(50,207,192,.07) !important;
       }}
+      .st-key-orca_nav_header [data-testid="stButton"] button p {{
+        display: none !important;
+      }}
+      .st-key-orca_nav_header [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
+        font-size: 1.45rem !important;
+        margin: 0 !important;
+      }}
       .st-key-orca_nav_items {{
         display: flex;
         flex-direction: column;
-        gap: .35rem;
+        gap: .3rem;
       }}
       .st-key-orca_nav_items [data-testid="stButton"] {{
-        width: 100%;
+        width: 100% !important;
+        margin: 0 !important;
       }}
       .st-key-orca_nav_items [data-testid="stButton"] button {{
         width: 100% !important;
-        min-height: 2.85rem !important;
+        min-height: 48px !important;
+        padding: .55rem .7rem !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: .65rem !important;
         border: 1px solid transparent !important;
         border-radius: 11px !important;
         background: transparent !important;
@@ -537,6 +483,20 @@ def sidebar_layout(expanded=False):
         box-shadow: none !important;
         font-weight: 600 !important;
         transition: background .16s ease, color .16s ease, border-color .16s ease !important;
+      }}
+      .st-key-orca_nav_items [data-testid="stButton"] button p {{
+        display: {"block" if expanded else "none"} !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }}
+      .st-key-orca_nav_items [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
+        display: inline-flex !important;
+        flex: 0 0 24px !important;
+        width: 24px !important;
+        justify-content: center !important;
+        font-size: 1.35rem !important;
       }}
       .st-key-orca_nav_items [data-testid="stButton"] button:hover {{
         background: rgba(148,163,184,.09) !important;
@@ -560,7 +520,8 @@ def sidebar_layout(expanded=False):
         border: 0 !important;
         box-shadow: none !important;
       }}
-      {text_rules}
+      /* The collapsed rail keeps every icon centered without relying on tooltips. */
+      {'' if expanded else '.st-key-orca_nav_items [data-testid="stButton"] button { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; }'}
       @media (max-width: 768px) {{
         [data-testid="stSidebar"] {{
           position: fixed !important;
@@ -572,11 +533,19 @@ def sidebar_layout(expanded=False):
           max-width: {mobile_width} !important;
           flex: 0 0 {mobile_width} !important;
           z-index: 1050 !important;
+          box-shadow: {"12px 0 36px rgba(0,0,0,.42)" if expanded else "none"} !important;
         }}
         [data-testid="stSidebar"] > div:first-child {{
           width: {mobile_width} !important;
           min-width: {mobile_width} !important;
           height: 100% !important;
+        }}
+        [data-testid="stSidebarContent"],
+        [data-testid="stSidebarUserContent"] {{
+          padding: .5rem .4rem 1.25rem .4rem !important;
+        }}
+        .st-key-orca_nav_items [data-testid="stButton"] button {{
+          min-height: 48px !important;
         }}
       }}
     </style>

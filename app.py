@@ -186,13 +186,13 @@ except TypeError:
     nav = st.navigation(pages)
 
 NAV_ITEMS = [
-    ("views/dashboard.py", "Dashboard", ":material/dashboard:", "dashboard"),
+    ("views/dashboard.py", "Dashboard", ":material/home:", "dashboard"),
     ("views/customers.py", "Customers", ":material/groups:", "customers"),
-    ("views/sales.py", "Sales & Invoices", ":material/point_of_sale:", "sales"),
-    ("views/stock.py", "Stock & Production", ":material/warehouse:", "stock"),
-    ("views/suppliers_purchases.py", "Suppliers & Purchases", ":material/shopping_bag:", "suppliers"),
+    ("views/sales.py", "Sales & Invoices", ":material/receipt_long:", "sales"),
+    ("views/stock.py", "Stock & Production", ":material/inventory_2:", "stock"),
+    ("views/suppliers_purchases.py", "Suppliers & Purchases", ":material/storefront:", "suppliers"),
     ("views/expenses.py", "Expenses & Draws", ":material/account_balance_wallet:", "expenses"),
-    ("views/reports.py", "Reports", ":material/query_stats:", "reports"),
+    ("views/reports.py", "Reports", ":material/bar_chart:", "reports"),
 ]
 st.session_state.setdefault("orca_sidebar_expanded", False)
 sidebar_expanded = st.session_state["orca_sidebar_expanded"]
@@ -213,6 +213,8 @@ with st.sidebar:
 
     with st.container(key="orca_nav_items"):
         for page_path, title, icon, slug in NAV_ITEMS:
+            if slug in {"customers", "stock", "expenses"}:
+                st.markdown('<div class="orca-nav-divider"></div>', unsafe_allow_html=True)
             active = current_page_title == title
             item_key = f"orca_nav_item_active_{slug}" if active else f"orca_nav_item_{slug}"
             with st.container(key=item_key):

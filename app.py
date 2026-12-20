@@ -179,24 +179,64 @@ pages = [
     st.Page("views/expenses.py", title="Expenses & Draws", icon=":material/payments:"),
     st.Page("views/reports.py", title="Reports", icon=":material/bar_chart:"),
 ]
+if "sidebar_expanded" not in st.session_state:
+    st.session_state["sidebar_expanded"] = True
+
+_sidebar_width = "260px" if st.session_state["sidebar_expanded"] else "0px"
+_sidebar_border = "1px solid #23343C" if st.session_state["sidebar_expanded"] else "0"
+
+st.markdown(f"""
+<style>
+[data-testid="stSidebar"] {{
+  width: {_sidebar_width} !important;
+  min-width: {_sidebar_width} !important;
+  max-width: {_sidebar_width} !important;
+  flex: 0 0 {_sidebar_width} !important;
+  visibility: visible !important;
+  transform: none !important;
+  overflow: visible !important;
+  background: #070D12 !important;
+  border-right: {_sidebar_border} !important;
+  transition: width .2s ease, min-width .2s ease, max-width .2s ease !important;
+  z-index: 1050 !important;
+}}
+[data-testid="stSidebar"] > div:first-child {{
+  width: {_sidebar_width} !important;
+  min-width: {_sidebar_width} !important;
+  overflow: visible !important;
+}}
+</style>
+""", unsafe_allow_html=True)
+
 try:
     nav = st.navigation(pages, position="sidebar")
 except TypeError:
     nav = st.navigation(pages)
 
 with st.sidebar:
-    st.caption("Backup")
-    if st.button("Prepare Excel Backup"):
-        try:
-            st.session_state["backup"] = db.export_all()
-        except Exception as e:
-            st.error("Backup failed: " + str(e))
-    if "backup" in st.session_state:
-        st.download_button("Download Backup", st.session_state["backup"],
-                           file_name="ORCA_backup_" + dt.date.today().isoformat() + ".xlsx",
-                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    if st.button("Sign Out"):
-        st.session_state.clear()
-        st.rerun()
+    if st.session_state["sidebar_expanded"]:
+        if st.button("◀ Collapse", key="orca_sidebar_collapse", use_container_width=True):
+            st.session_state["sidebar_expanded"] = False
+            st.rerun()
+        st.divider()
+        with st.container(key="orca_sidebar_actions"):
+            st.caption("Backup")
+            if st.button("Prepare Excel Backup", key="orca_prepare_backup", use_container_width=True):
+                try:
+                    st.session_state["backup"] = db.export_all()
+                except Exception as e:
+                    st.error("Backup failed: " + str(e))
+            if "backup" in st.session_state:
+                st.download_button("Download Backup", st.session_state["backup"],
+                                   file_name="ORCA_backup_" + dt.date.today().isoformat() + ".xlsx",
+                                   mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                   use_container_width=True)
+            if st.button("Sign Out", key="orca_sign_out", use_container_width=True):
+                st.session_state.clear()
+                st.rerun()
+    else:
+        if st.button("▶ Expand", key="orca_sidebar_expand", use_container_width=True):
+            st.session_state["sidebar_expanded"] = True
+            st.rerun()
 
 nav.run()

@@ -42,6 +42,23 @@ h4 { font-weight: 700; letter-spacing: -0.01em; }
 .stButton > button, .stDownloadButton > button, .stFormSubmitButton > button { border-radius: 12px; font-weight: 600; padding: .5rem 1.15rem; }
 .stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] { background: #7FFF00 !important; color: #0B0F17 !important; border: 1px solid #7FFF00 !important; }
 .stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primary"]:hover { background: #9FFF33 !important; color: #0B0F17 !important; border-color: #9FFF33 !important; }
+
+/* ORCA turquoise primary buttons for sign-in and key actions */
+.stFormSubmitButton > button[kind="primary"],
+[data-testid="stFormSubmitButton"] button,
+button[kind="primary"] {
+  background: #32CFC0 !important;
+  color: #071216 !important;
+  border: 1px solid #32CFC0 !important;
+  box-shadow: 0 0 0 1px rgba(50,207,192,.12) !important;
+}
+.stFormSubmitButton > button[kind="primary"]:hover,
+[data-testid="stFormSubmitButton"] button:hover,
+button[kind="primary"]:hover {
+  background: #5BE0D2 !important;
+  border-color: #5BE0D2 !important;
+  color: #071216 !important;
+}
 [data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] { border-radius: 12px !important; }
 
 /* dashboard tiles (the whole tile is a link to its page) */
@@ -296,6 +313,35 @@ div[role="radiogroup"][aria-label="Section"] button[data-variant="segmented_cont
   color: #0B0F17 !important;
 }
 
+/* sidebar collapse / expand — 0px when hidden, 260px when open */
+[data-testid="stSidebar"] {
+  transition: width .2s ease, min-width .2s ease, max-width .2s ease !important;
+  z-index: 1050 !important;
+}
+[data-testid="stSidebar"] > div:first-child {
+  overflow: visible !important;
+}
+
+/* sidebar scrolling */
+[data-testid="stSidebarContent"],
+[data-testid="stSidebarUserContent"] {
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+  padding-bottom: 1.5rem !important;
+}
+
+/* Backup / Sign Out actions container in sidebar */
+.st-key-orca_sidebar_actions {
+  display: block !important;
+  width: 100% !important;
+  padding: .25rem 0 .75rem 0 !important;
+  margin-top: .25rem !important;
+  visibility: visible !important;
+}
+
 /* phone layout: switches automatically on screens up to 768px wide */
 @media (max-width: 768px) {
   .block-container { padding: 5rem .8rem 2rem .8rem; }
@@ -471,90 +517,121 @@ def _n(val, default=0.0):
 
 def invoice_pdf_bytes(inv_row, lines_df, cust_row):
     """Generate a professional invoice PDF (reportlab) matching the printed
-    invoice layout the user showed: company header, INVOICE title, Bill To,
-    invoice meta, line-item table, totals, payment status and signature.
+    invoice layout: company header, INVOICE title, Bill To, invoice meta,
+    line-item table, totals, payment status and signature.
 
+    Uses Poppins font. Properly aligned layout.
     Returns PDF bytes ready for st.download_button.
     """
-    from reportlab.lib.pagesizes import A4
     from reportlab.lib import colors
     from reportlab.lib.units import mm
     from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer,
                                     Table, TableStyle, HRFlowable)
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.enums import TA_CENTER, TA_RIGHT, TA_LEFT
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    # ---------- register Poppins fonts ----------
+    FONT_DIR = "/home/user/fonts"
+    pdfmetrics.registerFont(TTFont("Poppins", FONT_DIR + "/Poppins-Regular.ttf"))
+    pdfmetrics.registerFont(TTFont("Poppins-Bold", FONT_DIR + "/Poppins-Bold.ttf"))
 
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4,
-                            leftMargin=15 * mm, rightMargin=15 * mm,
-                            topMargin=15 * mm, bottomMargin=15 * mm,
-                            title="Invoice " + str(inv_row["invoice_no"]),
+    # Square 1:1 ratio page size
+    doc = SimpleDocTemplate(buf, pagesize=(792, 792),
+                            leftMargin=18 * mm, rightMargin=18 * mm,
+                            topMargin=15 * mm, bottomMargin=18 * mm,
+                            title="Invoice " + str(inv_row.get("invoice_no")),
                             author=COMPANY["name"])
-    styles = getSampleStyleSheet()
 
-    # ---------- custom styles ----------
+    # ---------- custom styles (all Poppins) ----------
     title_style = ParagraphStyle(
-        "InvoiceTitle", parent=styles["Title"], fontName="Helvetica-Bold",
-        fontSize=26, leading=30, alignment=TA_CENTER, textColor=colors.black)
-    sub_style = ParagraphStyle(
-        "InvoiceSub", parent=styles["Normal"], fontName="Helvetica",
-        fontSize=10, leading=14, alignment=TA_CENTER, textColor=colors.HexColor("#333333"))
+        "InvoiceTitle", fontName="Poppins-Bold", fontSize=24, leading=28,
+        alignment=TA_CENTER, textColor=colors.black)
     h_style = ParagraphStyle(
-        "InvoiceHead", parent=styles["Normal"], fontName="Helvetica-Bold",
-        fontSize=11, leading=14, textColor=colors.white)
+        "InvoiceHead", fontName="Poppins-Bold", fontSize=9.5, leading=12,
+        textColor=colors.white)
     cell_style = ParagraphStyle(
-        "InvoiceCell", parent=styles["Normal"], fontName="Helvetica",
-        fontSize=9.5, leading=13, textColor=colors.black)
+        "InvoiceCell", fontName="Poppins", fontSize=9, leading=12,
+        textColor=colors.black)
     cell_bold = ParagraphStyle(
-        "InvoiceCellBold", parent=cell_style, fontName="Helvetica-Bold")
+        "InvoiceCellBold", fontName="Poppins-Bold", fontSize=9, leading=12,
+        textColor=colors.black)
     right_style = ParagraphStyle(
         "InvoiceRight", parent=cell_style, alignment=TA_RIGHT)
     right_bold = ParagraphStyle(
         "InvoiceRightBold", parent=cell_bold, alignment=TA_RIGHT)
+    bill_label_style = ParagraphStyle(
+        "BillLabel", fontName="Poppins-Bold", fontSize=10, leading=13,
+        textColor=colors.HexColor("#1f3864"))
+    bill_val_style = ParagraphStyle(
+        "BillVal", fontName="Poppins", fontSize=9.5, leading=13,
+        textColor=colors.black)
+    meta_label_style = ParagraphStyle(
+        "MetaLabel", fontName="Poppins-Bold", fontSize=9, leading=12,
+        textColor=colors.white)
+    meta_val_style = ParagraphStyle(
+        "MetaVal", fontName="Poppins-Bold", fontSize=9.5, leading=12,
+        textColor=colors.black)
+    pay_status_style = ParagraphStyle(
+        "PayStatus", fontName="Poppins-Bold", fontSize=10, leading=13,
+        alignment=TA_LEFT, textColor=colors.HexColor("#c62828"))
     sig_style = ParagraphStyle(
-        "InvoiceSig", parent=styles["Normal"], fontName="Helvetica",
-        fontSize=9, leading=12, textColor=colors.HexColor("#333333"))
+        "InvoiceSig", fontName="Poppins", fontSize=9, leading=12,
+        textColor=colors.black)
+    comp_name_style = ParagraphStyle(
+        "CompName", fontName="Poppins-Bold", fontSize=15, leading=18,
+        textColor=colors.HexColor("#1f3864"))
+    comp_addr_style = ParagraphStyle(
+        "CompAddr", fontName="Poppins", fontSize=8.5, leading=11,
+        textColor=colors.HexColor("#333333"))
 
     elements = []
 
     # ---------- company header ----------
-    comp = [
-        Paragraph(COMPANY["name"], ParagraphStyle(
-            "CompName", parent=styles["Normal"], fontName="Helvetica-Bold",
-            fontSize=16, leading=19, textColor=colors.HexColor("#1f3864"))),
-        Paragraph(COMPANY["address"], cell_style),
-        Paragraph("Ph: " + COMPANY["phone"] + "  ·  " + COMPANY["email"], cell_style),
-    ]
-    elements.extend(comp)
+    elements.append(Paragraph(COMPANY["name"], comp_name_style))
+    elements.append(Paragraph(COMPANY["address"], comp_addr_style))
+    elements.append(Paragraph("Ph: " + COMPANY["phone"] + "  ·  " + COMPANY["email"],
+                              comp_addr_style))
     elements.append(Spacer(1, 8))
     elements.append(HRFlowable(width="100%", thickness=1, color=colors.black))
-    elements.append(Spacer(1, 10))
+    elements.append(Spacer(1, 12))
 
     # ---------- INVOICE title ----------
     elements.append(Paragraph("INVOICE", title_style))
-    elements.append(Spacer(1, 12))
+    elements.append(Spacer(1, 14))
 
     # ---------- Bill To + Invoice meta side by side ----------
-    inv_no = str(inv_row["invoice_no"])
-    inv_date = str(inv_row["invoice_date"])
-    ref_no = "#" + str(inv_row["id"])
+    inv_no = str(inv_row.get("invoice_no"))
+    inv_date = str(inv_row.get("invoice_date"))
+    ref_no = "#" + str(inv_row.get("id"))
 
-    bill_to = [
-        Paragraph("Bill To", ParagraphStyle(
-            "BillToLabel", parent=styles["Normal"], fontName="Helvetica-Bold",
-            fontSize=10, leading=13, textColor=colors.black)),
-        Spacer(1, 2),
-        Paragraph(str(cust_row["name"]), cell_bold),
-        Paragraph(str(cust_row.get("address") or ""), cell_style),
-        Paragraph(str(cust_row.get("phone") or ""), cell_style),
-    ]
+    # Bill To block
+    bill_to = Table([
+        [Paragraph("Bill To", bill_label_style), ""],
+        [Paragraph(_s(cust_row.get("name")), bill_val_style), ""],
+        [Paragraph(_s(cust_row.get("address")), bill_val_style), ""],
+        [Paragraph(_s(cust_row.get("phone")), bill_val_style), ""],
+    ], colWidths=[100 * mm, 30 * mm])
+    bill_to.setStyle(TableStyle([
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 1),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+    ]))
 
+    # Invoice meta block
     meta_data = [
-        [Paragraph("Invoice #", h_style), Paragraph("Date", h_style), Paragraph("Ref:", h_style)],
-        [Paragraph(inv_no, cell_bold), Paragraph(inv_date, cell_style),
-         Paragraph(ref_no, cell_style)],
+        [Paragraph("Invoice #", meta_label_style),
+         Paragraph("Date", meta_label_style),
+         Paragraph("Ref:", meta_label_style)],
+        [Paragraph(inv_no, meta_val_style),
+         Paragraph(inv_date, meta_val_style),
+         Paragraph(ref_no, meta_val_style)],
     ]
-    meta = Table(meta_data, colWidths=[35 * mm, 35 * mm, 30 * mm])
+    meta = Table(meta_data, colWidths=[38 * mm, 34 * mm, 30 * mm])
     meta.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f3864")),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
@@ -567,9 +644,8 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
         ("RIGHTPADDING", (0, 0), (-1, -1), 4),
     ]))
 
-    meta_header = Table([[bill_to, ""], [meta, ""]], colWidths=[130 * mm, 40 * mm])
-    # Use a side-by-side table for Bill To and meta
-    side = Table([[bill_to, meta]], colWidths=[130 * mm, 40 * mm])
+    # Side-by-side: Bill To | Meta
+    side = Table([[bill_to, meta]], colWidths=[105 * mm, 85 * mm])
     side.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
@@ -578,7 +654,7 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
         ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
     ]))
     elements.append(side)
-    elements.append(Spacer(1, 12))
+    elements.append(Spacer(1, 14))
 
     # ---------- line items table ----------
     header = [Paragraph("Sr No.", h_style), Paragraph("Product", h_style),
@@ -598,7 +674,8 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
             Paragraph(amt, right_style),
         ])
     # totals
-    subtotal = float((lines_df["Bundles"] * lines_df["Rate (PKR)"] - lines_df["Discount (PKR)"]).sum())
+    subtotal = float((lines_df["Bundles"] * lines_df["Rate (PKR)"] -
+                      lines_df["Discount (PKR)"]).sum())
     disc = float(inv_row.get("invoice_discount", 0) or 0)
     grand = subtotal - disc
 
@@ -613,7 +690,7 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
                  Paragraph("", cell_style), Paragraph("Grand Total", cell_bold),
                  Paragraph("PKR " + money(grand, 2), right_bold)])
 
-    tbl = Table(rows, colWidths=[15 * mm, 60 * mm, 30 * mm, 35 * mm, 35 * mm],
+    tbl = Table(rows, colWidths=[15 * mm, 62 * mm, 28 * mm, 34 * mm, 34 * mm],
                 repeatRows=1)
     tbl.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f3864")),
@@ -621,10 +698,12 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
         ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#999999")),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("ALIGN", (2, 0), (4, -1), "RIGHT"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
         ("LEFTPADDING", (0, 0), (-1, -1), 4),
         ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -2),
+         [colors.white, colors.HexColor("#f7f8fa")]),
         ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#f2f2f2")),
         ("LINEABOVE", (0, -1), (-1, -1), 1, colors.black),
     ]))
@@ -635,7 +714,7 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
     received = float(inv_row.get("received", 0) or 0)
     balance = float(inv_row.get("balance_due", grand) or grand - received)
     if balance <= 0.01:
-        status_text = "Paid " + str(inv_row.get("payment_date", "")) if inv_row.get("payment_date") else "Paid"
+        status_text = "Paid"
         status_color = colors.HexColor("#2e7d32")
     elif received > 0:
         status_text = ("Partially Paid (PKR " + money(received, 2) +
@@ -644,33 +723,32 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
     else:
         status_text = "Unpaid · Due PKR " + money(balance, 2)
         status_color = colors.HexColor("#c62828")
-    elements.append(Paragraph(status_text, ParagraphStyle(
-        "PayStatus", parent=styles["Normal"], fontName="Helvetica-Bold",
-        fontSize=10, leading=13, textColor=status_color, alignment=TA_RIGHT)))
+    elements.append(Paragraph(status_text, pay_status_style))
     elements.append(Spacer(1, 20))
 
     # ---------- notes ----------
-    if inv_row.get("notes"):
-        elements.append(Paragraph("Notes: " + str(inv_row["notes"]), cell_style))
+    notes = _s(inv_row.get("notes"))
+    if notes:
+        elements.append(Paragraph("Notes: " + notes, cell_style))
         elements.append(Spacer(1, 12))
 
     # ---------- signature ----------
-    sig = Table([["", ""]], colWidths=[100 * mm, 70 * mm])
-    sig.setStyle(TableStyle([
+    sig_line = Table([["", ""]], colWidths=[100 * mm, 70 * mm])
+    sig_line.setStyle(TableStyle([
         ("LINEABOVE", (1, 0), (1, 0), 0.5, colors.black),
     ]))
-    elements.append(sig)
+    elements.append(sig_line)
     elements.append(Spacer(1, 2))
-    sig_text = Table([[Paragraph("Umer Farooq", sig_style),
-                       Paragraph("Signature", sig_style)]],
-                     colWidths=[100 * mm, 70 * mm])
-    sig_text.setStyle(TableStyle([
+    sig_text_tbl = Table([[Paragraph("Umer Farooq", sig_style),
+                           Paragraph("Signature", sig_style)]],
+                         colWidths=[100 * mm, 70 * mm])
+    sig_text_tbl.setStyle(TableStyle([
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
         ("TOPPADDING", (0, 0), (-1, -1), 0),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
     ]))
-    elements.append(sig_text)
+    elements.append(sig_text_tbl)
 
     doc.build(elements)
     return buf.getvalue()
@@ -679,27 +757,29 @@ def invoice_pdf_bytes(inv_row, lines_df, cust_row):
 def invoice_jpg_bytes(inv_row, lines_df, cust_row):
     """Generate a simple invoice JPG (Pillow) for quick sharing on WhatsApp etc.
 
+    Uses Poppins font. Properly aligned layout matching the PDF.
     Returns JPG bytes ready for st.download_button.
     """
     from PIL import Image, ImageDraw, ImageFont
 
-    W, H = 800, 1100
+    W, H = 900, 900
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
 
+    FONT_DIR = "/home/user/fonts"
     def font(sz, bold=False):
         try:
-            return ImageFont.truetype(
-                "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", sz)
+            path = FONT_DIR + "/Poppins-Bold.ttf" if bold else FONT_DIR + "/Poppins-Regular.ttf"
+            return ImageFont.truetype(path, sz)
         except Exception:
             return ImageFont.load_default()
 
-    f_title = font(34, True)
-    f_h = font(16, True)
-    f_c = font(14)
-    f_cb = font(14, True)
-    f_s = font(12)
-    f_sb = font(12, True)
+    f_title = font(30, True)
+    f_h = font(15, True)
+    f_c = font(13)
+    f_cb = font(13, True)
+    f_s = font(11)
+    f_sb = font(11, True)
 
     def text(x, y, s, fnt=f_c, fill="black", anchor=None):
         if anchor == "ra":
@@ -708,48 +788,60 @@ def invoice_jpg_bytes(inv_row, lines_df, cust_row):
             d.text((x, y), s, font=fnt, fill=fill)
 
     # ---------- company header ----------
-    text(40, 40, COMPANY["name"], f_cb, "#1f3864")
-    text(40, 72, COMPANY["address"], f_s)
-    text(40, 92, "Ph: " + COMPANY["phone"] + "  ·  " + COMPANY["email"], f_s)
+    text(40, 35, COMPANY["name"], f_cb, "#1f3864")
+    text(40, 62, COMPANY["address"], f_s)
+    text(40, 82, "Ph: " + COMPANY["phone"] + "  ·  " + COMPANY["email"], f_s)
 
     # ---------- INVOICE title ----------
-    d.text((W // 2, 140), "INVOICE", font=f_title, fill="black", anchor="ma")
+    d.text((W // 2, 120), "INVOICE", font=f_title, fill="black", anchor="ma")
 
-    # ---------- Bill To + Invoice meta ----------
-    y = 220
+    # Horizontal line below INVOICE
+    d.line([30, 155, W - 30, 155], fill="black", width=1)
+
+    # ---------- Bill To + Invoice meta side by side ----------
+    y = 175
     text(40, y, "Bill To", f_cb)
-    text(40, y + 26, _s(cust_row.get("name")), f_cb)
-    text(40, y + 50, _s(cust_row.get("address")), f_s)
-    text(40, y + 72, _s(cust_row.get("phone")), f_s)
+    text(40, y + 24, _s(cust_row.get("name")), f_cb)
+    text(40, y + 46, _s(cust_row.get("address")), f_s)
+    text(40, y + 66, _s(cust_row.get("phone")), f_s)
 
     inv_no = _s(inv_row.get("invoice_no"))
     inv_date = _s(inv_row.get("invoice_date"))
     ref_no = "#" + _s(inv_row.get("id"))
-    text(430, y, "Invoice #", f_cb)
-    text(430, y + 26, inv_no, f_cb)
-    text(560, y, "Date", f_cb)
-    text(560, y + 26, inv_date, f_s)
-    text(690, y, "Ref:", f_cb)
-    text(690, y + 26, ref_no, f_s)
+
+    # Right column - Invoice meta (aligned to right side)
+    meta_x = W - 200
+    text(meta_x, y, "Invoice #", f_cb)
+    text(meta_x, y + 24, inv_no, f_cb)
+    text(meta_x + 100, y, "Date", f_cb)
+    text(meta_x + 100, y + 24, inv_date, f_s)
+    text(meta_x + 200, y, "Ref:", f_cb)
+    text(meta_x + 200, y + 24, ref_no, f_s)
 
     # ---------- line items table ----------
-    y += 130
-    col_x = [40, 180, 560, 640, 720]
+    y += 120
+    col_x = [40, 160, 560, 640, 720, 820]
     headers = ["Sr No.", "Product", "Quantity", "Rate", "Amount"]
-    for i, h in enumerate(headers):
-        text(col_x[i], y, h, f_h, "white")
-    d.rectangle([30, y - 8, 760, y + 22], fill="#1f3864")
+    col_widths = [40, 120, 100, 100, 100]
 
-    y += 36
+    # Header row
+    d.rectangle([30, y - 8, W - 30, y + 24], fill="#1f3864")
+    for i, h in enumerate(headers):
+        if i == len(headers) - 1:
+            text(col_x[i] + col_widths[i], y, h, f_h, "white", anchor="ra")
+        else:
+            text(col_x[i], y, h, f_h, "white")
+
+    y += 34
     for i, (_, l) in enumerate(lines_df.iterrows(), start=1):
-        d.rectangle([30, y - 4, 760, y + 24], fill="#f2f2f2" if i % 2 == 0 else "white")
+        d.rectangle([30, y - 4, W - 30, y + 24], fill="#f7f8fa" if i % 2 == 0 else "white")
         text(col_x[0], y, str(i), f_s)
         text(col_x[1], y, _s(l.get("Product")), f_s)
         text(col_x[2], y, _s(l.get("Bundles")) + " Pcs", f_s)
         text(col_x[3], y, "PKR " + money(_n(l.get("Rate (PKR)")), 2), f_s)
         amt = _n(l.get("Bundles")) * _n(l.get("Rate (PKR)")) - _n(l.get("Discount (PKR)"))
-        text(col_x[4], y, "PKR " + money(amt, 2), f_s)
-        y += 30
+        text(col_x[4] + col_widths[4], y, "PKR " + money(amt, 2), f_s, anchor="ra")
+        y += 28
 
     # ---------- totals ----------
     subtotal = sum(_n(l.get("Bundles")) * _n(l.get("Rate (PKR)")) -
@@ -757,15 +849,19 @@ def invoice_jpg_bytes(inv_row, lines_df, cust_row):
     disc = _n(inv_row.get("invoice_discount"), 0.0)
     grand = subtotal - disc
 
-    y += 10
-    d.rectangle([520, y, 760, y + 70], fill="#f2f2f2")
-    text(530, y + 8, "Subtotal", f_sb)
-    text(730, y + 8, "PKR " + money(subtotal, 2), f_sb, anchor="ra")
+    y += 12
+    # Totals box on right side
+    total_box_w = 180
+    total_box_x = W - 30 - total_box_w
+    d.rectangle([total_box_x, y - 5, W - 30, y + 75 if disc > 0 else y + 55], fill="#f2f2f2")
+
+    text(total_box_x + 10, y + 5, "Subtotal", f_sb)
+    text(W - 40, y + 5, "PKR " + money(subtotal, 2), f_sb, anchor="ra")
     if disc > 0:
-        text(530, y + 30, "Discount", f_sb)
-        text(730, y + 30, "- PKR " + money(disc, 2), f_sb, anchor="ra")
-    text(530, y + 52 if disc > 0 else y + 30, "Grand Total", f_cb)
-    text(730, y + 52 if disc > 0 else y + 30, "PKR " + money(grand, 2), f_cb, anchor="ra")
+        text(total_box_x + 10, y + 27, "Discount", f_sb)
+        text(W - 40, y + 27, "- PKR " + money(disc, 2), f_sb, anchor="ra")
+    text(total_box_x + 10, y + 47 if disc > 0 else y + 27, "Grand Total", f_cb)
+    text(W - 40, y + 47 if disc > 0 else y + 27, "PKR " + money(grand, 2), f_cb, anchor="ra")
 
     # ---------- payment status ----------
     received = _n(inv_row.get("received"), 0.0)
@@ -783,17 +879,16 @@ def invoice_jpg_bytes(inv_row, lines_df, cust_row):
     text(40, y2, status_text, f_cb, status_fill)
 
     # ---------- signature ----------
-    y_sig = y2 + 40
-    d.line([400, y_sig, 760, y_sig], fill="black", width=1)
+    y_sig = y2 + 45
+    d.line([400, y_sig, W - 40, y_sig], fill="black", width=1)
     text(400, y_sig + 8, "Umer Farooq", f_s)
-    text(650, y_sig + 8, "Signature", f_s)
+    text(W - 120, y_sig + 8, "Signature", f_s)
 
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=85)
     return buf.getvalue()
 
 
-# --------------------------------------------------------------------- tables
 def pnl_table(rows, title="Profit & Loss", badge="Live P&L"):
     """rows: (label, amount, percent, label colour, amount colour, percent colour, highlighted)
 
